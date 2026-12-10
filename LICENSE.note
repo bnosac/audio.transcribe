@@ -10,6 +10,8 @@ The following is a list of these components. The full copies of the license agre
 - src/wav/wav.cpp, src/wav/wav.h: taken from the examples of transcribe.cpp, MIT License, Copyright (c) 2026 The transcribe.cpp authors
 - src/wav/dr_wav.h: dr_wav by David Reid (https://github.com/mackron/dr_libs), Public Domain (Unlicense) or MIT No Attribution
 - inst/samples/jfk.wav: taken from https://github.com/handy-computer/transcribe.cpp (originally from https://github.com/ggerganov/whisper.cpp), MIT License
+- inst/samples/fleurs-nl.wav: utterance 8386569914985284136 of the Dutch (nl_nl) dev split of the FLEURS dataset
+  (https://huggingface.co/datasets/google/fleurs, Conneau et al. 2022, arXiv:2205.12446), CC-BY-4.0 License
 
 See src/transcribe-cpp/THIRD-PARTY-LICENSES.md for the license texts.
 

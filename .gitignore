@@ -10,3 +10,4 @@ src/*.dll
 src/wav/*.o
 dev/
 *.gguf
+.claude/
