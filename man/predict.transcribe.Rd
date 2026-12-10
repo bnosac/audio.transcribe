@@ -108,12 +108,12 @@ trans$text
 
 ## If you have audio which is not 16 kHz WAV,
 ## consider using R package av to convert it to the desired format
-if(requireNamespace("av", quietly = TRUE)){
+if(require(av)){
   mp3 <- file.path(tempdir(), "jfk.mp3")
   wav <- file.path(tempdir(), "jfk-16khz.wav")
-  av::av_audio_convert(audio, output = mp3, verbose = FALSE)
-  av::av_audio_convert(mp3, output = wav, format = "wav",
-                       channels = 1, sample_rate = 16000, verbose = FALSE)
+  av_audio_convert(audio, output = mp3, verbose = FALSE)
+  av_audio_convert(mp3, output = wav, format = "wav",
+                   channels = 1, sample_rate = 16000, verbose = FALSE)
   trans <- predict(model, newdata = wav)
   trans$text
   file.remove(mp3, wav)
