@@ -1,7 +1,7 @@
 Package: audio.transcribe
 Type: Package
 Title: Transcribe Audio Files using the 'transcribe.cpp' Speech-to-Text Engine
-Version: 0.1.1
+Version: 0.1.2
 Maintainer: Jan Wijffels <jwijffels@bnosac.be>
 Authors@R: c(
     person('Jan', 'Wijffels', role = c('aut', 'cre', 'cph'), email = 'jwijffels@bnosac.be', comment = "R wrapper"),
