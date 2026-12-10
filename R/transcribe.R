@@ -180,17 +180,43 @@ print.transcribe <- function(x, ...){
 #'   file.remove(mp3, wav)
 #' }
 #'
-#' ## Cohere Transcribe 2: 14 languages with punctuation and word timestamps
-#' cohere <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M",
-#'                                     model_dir = tempdir())
-#' model  <- transcribe(cohere, threads = 1)
-#' audio  <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
-#' trans  <- predict(model, newdata = audio, language = "nl", timestamps = "word")
+#' file.remove(path$file_model)
+#'
+#' ##
+#' ## Dutch audio with other model families
+#' ##
+#' audio <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+#'
+#' ## Whisper small: segment timestamps
+#' dl    <- transcribe_download_model("whisper-small", quantization = "Q4_K_M", model_dir = tempdir())
+#' model <- transcribe(dl, threads = 1)
+#' trans <- predict(model, newdata = audio, language = "nl")
+#' trans$text
+#' trans$segments
+#' file.remove(dl$file_model)
+#'
+#' ## NVIDIA Parakeet TDT v3: 25 European languages, token timestamps
+#' dl    <- transcribe_download_model("parakeet-tdt-0.6b-v3", quantization = "Q4_K_M", model_dir = tempdir())
+#' model <- transcribe(dl, threads = 1)
+#' trans <- predict(model, newdata = audio)
+#' trans$text
+#' head(trans$tokens)
+#' file.remove(dl$file_model)
+#'
+#' ## Cohere Transcribe 2 nano: punctuation and word timestamps
+#' dl    <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M", model_dir = tempdir())
+#' model <- transcribe(dl, threads = 1)
+#' trans <- predict(model, newdata = audio, language = "nl", timestamps = "word")
 #' trans$text
 #' trans$words
+#' file.remove(dl$file_model)
 #'
-#' ## cleanup
-#' file.remove(path$file_model, cohere$file_model)
+#' ## Qwen3-ASR: 30 languages, LLM-style decoder
+#' dl    <- transcribe_download_model("qwen3-asr-0.6b", quantization = "Q4_K_M", model_dir = tempdir())
+#' model <- transcribe(dl, threads = 1)
+#' trans <- predict(model, newdata = audio, language = "nl")
+#' trans$text
+#' file.remove(dl$file_model)
 predict.transcribe <- function(object, newdata,
                                language = NULL,
                                task = c("transcribe", "translate", "instruct"),
