@@ -76,6 +76,18 @@ void r_cran_compatibility_log(int level, const char *text, size_t n, bool contin
  * Returns the error messages (level ERROR and STDERR), to be added to an R error message
  */
 std::string r_cran_compatibility_flush(int verbose);
+/*
+ * Send the log messages of transcribe.cpp (and ggml) to the message buffer,
+ * which r_cran_compatibility_flush shows on the R console. Call this before each call into transcribe.cpp.
+ */
+void r_cran_compatibility_transcribe_log_init();
+
+/*
+ * Abort callback for transcribe_set_abort_callback: allows to interrupt a transcription with CTRL+C / ESC in R.
+ * user_data is a bool * which is set to true if the user interrupted.
+ */
+bool r_cran_compatibility_transcribe_interrupt(void *user_data);
+
 extern std::ostream r_cran_compatibility_cout;
 extern std::ostream r_cran_compatibility_cerr;
 /* such that std::fprintf, std::abort, std::cerr, ... also work after the defines below */

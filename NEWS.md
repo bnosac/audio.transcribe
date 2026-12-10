@@ -11,7 +11,7 @@
   - only the CPU, CUDA, Vulkan and Metal backends of ggml are included (src/transcribe-cpp/ggml/src), the other ggml backends, the examples, tests, tools, bindings, scripts and docs of transcribe.cpp are removed
   - src/transcribe-cpp/CMakeLists.txt: record the upstream commit as there is no .git folder, add the transcribe-linkprobe target which is used by configure to find out what to link to and add option R_CRAN_COMPATIBILITY
   - with R_CRAN_COMPATIBILITY, src/r-cran-compatibility/r-cran-compatibility.h is force-included in all C/C++ files of transcribe.cpp and ggml: output on stdout/stderr goes to the R console and abort() gives an R error
-  - the R specific code is in src/r-cran-compatibility: r-cran-compatibility.cpp (stdout/stderr, std::cout/std::cerr, abort() and the message buffer shown on the R console) and r-cran-compatibility-transcribe.cpp (log messages of transcribe.cpp, interrupting a transcription with CTRL+C)
+  - the R specific code is in src/r-cran-compatibility: r-cran-compatibility.cpp (stdout/stderr, std::cout/std::cerr, abort(), the log messages of transcribe.cpp and interrupting a transcription with CTRL+C)
   - src/transcribe-cpp/ggml/src/ggml.c and ggml.cpp: with R_CRAN_COMPATIBILITY, no backtrace (forking gdb/lldb) and no terminate handler
   - src/transcribe-cpp/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
   - src/transcribe-cpp/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)

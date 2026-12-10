@@ -10,7 +10,6 @@
 #include "wav.h"
 #define R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
 #include "r-cran-compatibility/r-cran-compatibility.h"
-#include "r-cran-compatibility/r-cran-compatibility-transcribe.h"
 
 static void transcribe_stop(const std::string &what, int status, int verbose) {
     std::string errors = r_cran_compatibility_flush(verbose);
