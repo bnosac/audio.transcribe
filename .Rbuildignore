@@ -1,0 +1,12 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^dev$
+^.*\.gguf$
+^src/build$
+^src/Makevars$
+src/.*\.o$
+src/.*\.so$
+src/.*\.dll$
+^tools/catalog-to-csv\.R$
+^\.claude$

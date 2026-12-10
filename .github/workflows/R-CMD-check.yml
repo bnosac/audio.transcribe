@@ -1,0 +1,62 @@
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+name: R-CMD-check
+
+jobs:
+  R-CMD-check:
+    runs-on: ${{ matrix.config.os }}
+
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }}) ${{ matrix.config.backend }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: windows-latest, r: 'release', backend: 'cpu'}
+          - {os: macos-latest,   r: 'release', backend: 'metal'}
+          - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release', backend: 'cpu'}
+          - {os: ubuntu-latest,  r: 'release', backend: 'cpu'}
+          - {os: ubuntu-latest,  r: 'release', backend: 'vulkan'}
+          - {os: ubuntu-latest,  r: 'oldrel-1', backend: 'cpu'}
+
+    env:
+      R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      TINYTEST_CI: "yes"
+      TRANSCRIBE_JOBS: 4
+      TRANSCRIBE_VULKAN: ${{ matrix.config.backend == 'vulkan' && '1' || '0' }}
+      ## build for a generic CPU of the runner type
+      TRANSCRIBE_CMAKE_FLAGS: "-DGGML_NATIVE=OFF"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Vulkan SDK
+        if: matrix.config.backend == 'vulkan'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev glslc spirv-headers
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual", "--as-cran")'
+          upload-snapshots: true
+          error-on: '"error"'
