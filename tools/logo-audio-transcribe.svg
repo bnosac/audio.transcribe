@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 210" width="700" height="420">
+  <!-- audio.transcribe logo: audio goes into one of many speech-to-text models
+       (W = Whisper, P = Parakeet, C = Cohere, V = Voxtral, Q = Qwen3-ASR, ...) and comes out as text in R -->
+  <!-- sound wave -->
+  <g fill="#2f6fb5">
+    <rect x="6"  y="93"  width="6" height="24"  rx="3"/>
+    <rect x="16" y="79"  width="6" height="52"  rx="3"/>
+    <rect x="26" y="61"  width="6" height="88"  rx="3"/>
+    <rect x="36" y="45"  width="6" height="120" rx="3"/>
+    <rect x="46" y="33"  width="6" height="144" rx="3"/>
+    <rect x="56" y="49"  width="6" height="112" rx="3"/>
+    <rect x="66" y="67"  width="6" height="76"  rx="3"/>
+    <rect x="76" y="83"  width="6" height="44"  rx="3"/>
+  </g>
+  <!-- arrow from the audio to the models -->
+  <path d="M90 105 L106 105" stroke="#2f6fb5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M101 97 L109 105 L101 113" fill="none" stroke="#2f6fb5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(60 5)">
+    <!-- fanned stack of model cards: the many model families -->
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="17" fill="#ffffff" text-anchor="middle">
+      <g transform="rotate(-27 170 200)">
+        <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#e8833a" stroke-width="4"/>
+        <rect x="118" y="22" width="25" height="27" rx="7" fill="#e8833a"/>
+        <text x="130.5" y="42">W</text>
+      </g>
+      <g transform="rotate(-18 170 200)">
+        <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#3aa65b" stroke-width="4"/>
+        <rect x="118" y="22" width="25" height="27" rx="7" fill="#3aa65b"/>
+        <text x="130.5" y="42">P</text>
+      </g>
+      <g transform="rotate(-9 170 200)">
+        <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#8b5cc4" stroke-width="4"/>
+        <rect x="118" y="22" width="25" height="27" rx="7" fill="#8b5cc4"/>
+        <text x="130.5" y="42">C</text>
+      </g>
+      <g transform="rotate(18 170 200)">
+        <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#e0a800" stroke-width="4"/>
+        <rect x="197" y="22" width="25" height="27" rx="7" fill="#e0a800"/>
+        <text x="209.5" y="42">V</text>
+      </g>
+      <g transform="rotate(9 170 200)">
+        <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#d64550" stroke-width="4"/>
+        <rect x="197" y="22" width="25" height="27" rx="7" fill="#d64550"/>
+        <text x="209.5" y="42">Q</text>
+      </g>
+    </g>
+
+    <!-- front card: the transcription in R -->
+    <rect x="118" y="22" width="104" height="146" rx="8" fill="#ffffff" stroke="#2f6fb5" stroke-width="5"/>
+    <g transform="translate(170 64)">
+      <ellipse cx="0" cy="0" rx="30" ry="20" fill="none" stroke="#8a8f99" stroke-width="7"/>
+      <text x="3" y="12" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="36" fill="#2f6fb5" text-anchor="middle">R</text>
+    </g>
+    <g stroke="#2f6fb5" stroke-width="5" stroke-linecap="round">
+      <line x1="134" y1="104" x2="206" y2="104"/>
+      <line x1="134" y1="120" x2="206" y2="120"/>
+      <line x1="134" y1="136" x2="194" y2="136"/>
+      <line x1="134" y1="152" x2="182" y2="152"/>
+    </g>
+  </g>
+</svg>

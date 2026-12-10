@@ -4,10 +4,14 @@
 
 This repository contains an R package which is an Rcpp wrapper around the transcribe.cpp library.
 
+<img src="tools/logo-audio-transcribe-x100.png" align="left" alt="audio.transcribe logo" style="margin-right: 15px"/>
+
 - :microphone: Transcribe 16 kHz WAV files or numeric audio vectors, fully offline
 - :books: One package for many model families in GGUF format: **Whisper**, **NVIDIA Parakeet / Canary / Nemotron**, **Cohere Transcribe**, **Qwen3-ASR**, **Voxtral**, **Granite Speech**, **Moonshine**, **SenseVoice**, **GigaAM**, **MedASR**, ... (85 models, see `transcribe_models()`)
 - :clock3: Segment, word or token timestamps, language detection, translation and speaker attribution, depending on the model
 - :zap: Runs on the CPU and on the GPU with **CUDA** (NVIDIA, Linux), **Vulkan** (NVIDIA / AMD / Intel, Linux and Windows) or **Metal** (Apple Silicon)
+
+<br clear="left"/>
 
 For the Whisper-only R package based on whisper.cpp, see [audio.whisper](https://github.com/bnosac/audio.whisper). For a dependency-free alternative with a few NeMo and Cohere models, see [audio.tstt](https://github.com/bnosac/audio.tstt).
 
@@ -141,6 +145,65 @@ head(trans$tokens)
 5     5       1    4      745 1.52 1.60 llow 0.9998477
 6     6       1    5       65 1.84 1.92    A 0.9937488
 ```
+
+### Multilingual transcription with Cohere Transcribe 2
+
+[Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) transcribes 14 languages (en, fr, de, it, es, pt, el, nl, pl, zh, ja, ko, vi, ar) with punctuation and word timestamps.
+It comes in 2 sizes: `cohere-transcribe-2.0-nano` (528 MB in Q8_0) and `cohere-transcribe-2.0` (2.4 GB in Q8_0), both Apache-2.0 licensed.
+
+```r
+library(audio.transcribe)
+model <- transcribe("cohere-transcribe-2.0-nano")
+model
+```
+
+```
+transcribe.cpp speech-to-text model
+  - file: C:/Users/jan/models/cohere-transcribe-2.0-nano-Q8_0.gguf
+  - name: Cohere Transcribe 2.0 nano
+  - architecture: cohere_v2 (variant: cohere-transcribe-2.0-nano)
+  - backend: CPU (13th Gen Intel(R) Core(TM) i9-13900HX)
+  - languages: en, fr, de, it, es, pt, el, nl, pl, zh, ja, ko, vi, ar
+  - timestamps: word, translate: FALSE, language detection: TRUE
+  - features: long_form, cancellation, style
+```
+
+French audio from the [FLEURS](https://huggingface.co/datasets/google/fleurs) dataset (CC-BY-4.0)
+
+```r
+download.file("https://github.com/handy-computer/transcribe.cpp/raw/main/samples/fleurs-fr.wav",
+              destfile = "fleurs-fr.wav", mode = "wb")
+trans <- predict(model, newdata = "fleurs-fr.wav", language = "fr")
+trans
+```
+
+```
+transcribe.cpp transcription of 10.2 seconds of audio (took 1.74 seconds)
+L'accident a eu lieu en terrain montagneux, et il semblerait que cela
+ait été causé par un incendie malveillant.
+```
+
+```r
+head(trans$words, 5)
+```
+
+```
+  word segment from   to       text
+1    1       1 2.17 2.78 L'accident
+2    2       1 2.93 3.00          a
+3    3       1 3.01 3.15         eu
+4    4       1 3.15 3.40       lieu
+5    5       1 3.51 3.62         en
+```
+
+Without `language`, the model works out the language itself. With `style = "clean"`, fillers, repetitions and false starts are removed from the transcription, `style = "verbatim"` (the default) keeps them.
+
+```r
+trans <- predict(model, newdata = "fleurs-fr.wav")
+trans <- predict(model, newdata = "fleurs-fr.wav", language = "fr", style = "clean")
+```
+
+### Other options
 
 Other options of `predict` (which ones are used depends on the model, see the `features` of the model)
 
