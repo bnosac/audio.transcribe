@@ -1,0 +1,32 @@
+Package: audio.transcribe
+Type: Package
+Title: Transcribe Audio Files using the 'transcribe.cpp' Speech-to-Text Engine
+Version: 0.1.0
+Maintainer: Jan Wijffels <jwijffels@bnosac.be>
+Authors@R: c(
+    person('Jan', 'Wijffels', role = c('aut', 'cre', 'cph'), email = 'jwijffels@bnosac.be', comment = "R wrapper"),
+    person('The transcribe.cpp authors', role = c('ctb', 'cph'), comment = "Files in src/transcribe-cpp and src/wav/wav.cpp, src/wav/wav.h"),
+    person('The ggml authors', role = c('ctb', 'cph'), comment = "Files in src/transcribe-cpp/ggml"),
+    person('Rich', 'Geldreich', role = c('ctb', 'cph'), comment = "miniz in src/transcribe-cpp/src/third_party/miniz"),
+    person('RAD Game Tools and Valve Software', role = 'cph', comment = "miniz in src/transcribe-cpp/src/third_party/miniz"),
+    person('Silero Team', role = 'cph', comment = "src/transcribe-cpp/src/transcribe-vad.cpp"),
+    person('David', 'Reid', role = 'ctb', comment = "src/wav/dr_wav.h (public domain)"),
+    person('BNOSAC', role = 'cph', comment = "R wrapper"))
+Description: Offline Automatic Speech Recognition on 16 kHz audio using 'transcribe.cpp'.
+    The package is an "Rcpp" wrapper around the C/C++ inference library provided at <https://github.com/handy-computer/transcribe.cpp>
+    which runs many speech-to-text model families in the 'GGUF' format on the 'ggml' runtime: 'Whisper', 'NVIDIA Parakeet', 'Canary' and 'Nemotron',
+    'Cohere Transcribe', 'Qwen3-ASR', 'Voxtral', 'Granite Speech', 'Moonshine', 'SenseVoice', 'GigaAM', 'MedASR' and others.
+    Inference runs on the CPU and optionally on a GPU using 'CUDA', 'Vulkan' or 'Metal'.
+License: MIT + file LICENSE
+URL: https://github.com/bnosac/audio.transcribe
+Encoding: UTF-8
+Depends:
+    R (>= 3.5.0)
+Imports:
+    Rcpp (>= 0.11.5),
+    utils
+Suggests:
+    tinytest
+LinkingTo: Rcpp
+SystemRequirements: GNU make, CMake (>= 3.18), C++17. Optionally the CUDA toolkit, the Vulkan SDK or Metal (macOS) for GPU inference.
+RoxygenNote: 7.3.2
