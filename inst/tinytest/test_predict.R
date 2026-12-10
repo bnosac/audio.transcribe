@@ -35,4 +35,21 @@ expect_equal(trans$timestamps, "word")
 expect_true(is.data.frame(trans$words) && nrow(trans$words) > 10)
 expect_true(all(trans$words$to >= trans$words$from))
 expect_true(max(trans$words$to) <= trans$duration + 0.5)
+
+## Dutch
+audio_nl <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio_nl, language = "nl", timestamps = "word")
+expect_true(grepl("japan", tolower(trans$text)) && grepl("keizer", tolower(trans$text)))
+expect_false(trans$truncated)
+file.remove(path$file_model)
+
+## Voxtral mini 3B on Dutch audio
+path  <- transcribe_download_model("voxtral-mini-3b-2507", quantization = "Q4_K_M", model_dir = tempdir())
+expect_false(path$download_failed)
+model <- transcribe(path, backend = "cpu")
+expect_inherits(model, "transcribe")
+trans <- predict(model, newdata = audio_nl, language = "nl")
+expect_inherits(trans, "transcribe_transcription")
+expect_true(grepl("japan", tolower(trans$text)) && grepl("keizer", tolower(trans$text)))
+expect_false(trans$truncated)
 file.remove(path$file_model)
