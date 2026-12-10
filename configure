@@ -1,0 +1,132 @@
+#!/bin/sh
+###############################################################################################
+## audio.transcribe builds transcribe.cpp (src/transcribe-cpp) and ggml as static libraries
+## with cmake in src/build, next src/Makevars is written which links to these libraries
+##  - https://cran.r-project.org/doc/manuals/R-exts.html#Using-cmake
+##
+## Environment variables which can be set before installing the package
+##  - TRANSCRIBE_CUDA=1           : enable the NVIDIA CUDA backend (needs the CUDA toolkit, nvcc on the PATH)
+##  - TRANSCRIBE_VULKAN=1         : enable the Vulkan backend (needs the Vulkan SDK: headers, loader and glslc)
+##  - TRANSCRIBE_METAL=0          : disable the Metal backend which is enabled by default on Apple Silicon
+##  - TRANSCRIBE_CMAKE_FLAGS      : extra flags passed on to cmake, e.g. "-DGGML_NATIVE=OFF" or "-DCMAKE_CUDA_ARCHITECTURES=89"
+##  - TRANSCRIBE_JOBS             : number of parallel compilation jobs, defaults to 4
+##  - CMAKE                       : path to the cmake executable if it is not on the PATH
+###############################################################################################
+: ${R_HOME=`R RHOME`}
+if test -z "${R_HOME}"; then
+  echo "could not determine R_HOME"
+  exit 1
+fi
+
+is_on () {
+  case "$1" in
+    1|on|ON|On|true|TRUE|True|yes|YES|Yes) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+is_off () {
+  case "$1" in
+    0|off|OFF|Off|false|FALSE|False|no|NO|No) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+###############################################################################################
+## Find cmake
+###############################################################################################
+if test -z "${CMAKE}"; then
+  CMAKE=`command -v cmake 2>/dev/null`
+fi
+if test -z "${CMAKE}" && test `uname` = "Darwin"; then
+  if test -x /Applications/CMake.app/Contents/bin/cmake; then
+    CMAKE=/Applications/CMake.app/Contents/bin/cmake
+  fi
+fi
+if test -z "${CMAKE}"; then
+  echo "------------------------- ANTICONF ERROR ---------------------------"
+  echo "cmake was not found. It is needed to build transcribe.cpp."
+  echo "Install cmake (e.g. 'apt install cmake', 'brew install cmake' or use the"
+  echo "cmake which comes with Rtools on Windows) or set the CMAKE environment variable."
+  echo "--------------------------------------------------------------------"
+  exit 1
+fi
+
+###############################################################################################
+## Use the same compilers as R (without the extra flags R adds to CC/CXX)
+###############################################################################################
+R_CC=`"${R_HOME}/bin/R" CMD config CC`
+R_CXX=`"${R_HOME}/bin/R" CMD config CXX17`
+set -- ${R_CC};  R_CC_BIN=$1
+set -- ${R_CXX}; R_CXX_BIN=$1
+## also for cmake sub-builds (e.g. the vulkan-shaders-gen tool of the Vulkan backend)
+if test -n "${R_CC_BIN}"; then CC="${R_CC_BIN}"; export CC; fi
+if test -n "${R_CXX_BIN}"; then CXX="${R_CXX_BIN}"; export CXX; fi
+
+###############################################################################################
+## cmake flags
+###############################################################################################
+CMAKE_FLAGS="-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_BUILD_SHARED=OFF -DTRANSCRIBE_BUILD_TESTS=OFF -DTRANSCRIBE_BUILD_EXAMPLES=OFF -DTRANSCRIBE_BUILD_TOOLS=OFF -DTRANSCRIBE_INSTALL=OFF"
+CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_R_LINKPROBE=ON -DGGML_METAL_EMBED_LIBRARY=ON"
+if test -n "${R_CC_BIN}"; then
+  CMAKE_FLAGS="${CMAKE_FLAGS} -DCMAKE_C_COMPILER=${R_CC_BIN}"
+fi
+if test -n "${R_CXX_BIN}"; then
+  CMAKE_FLAGS="${CMAKE_FLAGS} -DCMAKE_CXX_COMPILER=${R_CXX_BIN}"
+fi
+BACKENDS="CPU"
+if is_on "${TRANSCRIBE_CUDA}"; then
+  case `uname -s` in
+    MINGW*|MSYS*|CYGWIN*|Windows*)
+      echo "------------------------- ANTICONF ERROR ---------------------------"
+      echo "TRANSCRIBE_CUDA is not supported on Windows: nvcc requires the MSVC"
+      echo "compiler while R packages on Windows are compiled with Rtools (MinGW)."
+      echo "Use the Vulkan backend for NVIDIA GPU's on Windows: set TRANSCRIBE_VULKAN=1"
+      echo "(requires the Vulkan SDK) or use CUDA from Linux / WSL."
+      echo "--------------------------------------------------------------------"
+      exit 1
+      ;;
+  esac
+  CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_CUDA=ON"
+  BACKENDS="${BACKENDS} CUDA"
+fi
+if is_on "${TRANSCRIBE_VULKAN}"; then
+  CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_VULKAN=ON"
+  BACKENDS="${BACKENDS} Vulkan"
+fi
+if test `uname` = "Darwin"; then
+  if is_off "${TRANSCRIBE_METAL}"; then
+    CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_METAL=OFF"
+  elif is_on "${TRANSCRIBE_METAL}"; then
+    CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_METAL=ON"
+    BACKENDS="${BACKENDS} Metal"
+  elif test `uname -m` = "arm64"; then
+    BACKENDS="${BACKENDS} Metal"
+  fi
+else
+  CMAKE_FLAGS="${CMAKE_FLAGS} -DTRANSCRIBE_METAL=OFF"
+fi
+CMAKE_FLAGS="${CMAKE_FLAGS} ${TRANSCRIBE_CMAKE_FLAGS}"
+JOBS="${TRANSCRIBE_JOBS:-4}"
+
+echo "Using cmake to compile transcribe.cpp"
+echo "  - cmake: ${CMAKE}"
+echo "  - backends: ${BACKENDS}"
+echo "  - extra flags provided in TRANSCRIBE_CMAKE_FLAGS: ${TRANSCRIBE_CMAKE_FLAGS}"
+echo "  - combined cmake flags: ${CMAKE_FLAGS}"
+
+###############################################################################################
+## Build transcribe.cpp + ggml in src/build
+###############################################################################################
+cd src
+rm -rf build
+"${CMAKE}" -G "Unix Makefiles" -S transcribe-cpp -B build ${CMAKE_FLAGS} || exit 1
+"${CMAKE}" --build build --config Release --parallel ${JOBS} --target transcribe-linkprobe || exit 1
+cd ..
+
+###############################################################################################
+## Write src/Makevars, linking to the libraries cmake used to link the probe executable
+###############################################################################################
+"${R_HOME}/bin/Rscript" --vanilla tools/makevars.R || exit 1
+cat src/Makevars
+exit 0

@@ -1,0 +1,17 @@
+library(audio.transcribe)
+x <- transcribe_models()
+expect_true(is.data.frame(x))
+expect_true(nrow(x) > 0)
+expect_true(all(x$role == "asr"))
+expect_true(all(c("moonshine-tiny", "whisper-tiny", "parakeet-tdt-0.6b-v3") %in% x$model))
+expect_true(all(startsWith(x$url, "https://huggingface.co/")))
+
+devices <- transcribe_devices()
+expect_true(is.data.frame(devices))
+expect_true("cpu" %in% devices$kind)
+
+audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
+wav <- transcribe_read_wav(audio)
+expect_equal(wav$sample_rate, 16000)
+expect_equal(length(wav$samples), 176000)
+expect_error(transcribe_download_model("this-model-does-not-exist"))
