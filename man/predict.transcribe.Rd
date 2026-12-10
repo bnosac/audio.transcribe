@@ -20,7 +20,7 @@
   target_language = NULL,
   keep_special_tags = FALSE,
   spec_k_drafts = -1L,
-  verbose = 1L,
+  verbose = FALSE,
   ...
 )
 }
@@ -58,7 +58,8 @@ With 'instruct', \code{prompt} is the instruction for the model (only for models
 
 \item{spec_k_drafts}{integer with the number of tokens to draft in speculative decoding (only for models which support this). Defaults to -1 meaning the model default. 0 disables it.}
 
-\item{verbose}{integer: 0 shows no messages of transcribe.cpp, 1 shows warnings and errors, 2 also shows informational messages. Defaults to 1.}
+\item{verbose}{logical indicating to show the informational messages, warnings and errors of transcribe.cpp on the console. Defaults to \code{FALSE}.
+Errors are always added to the R error message, also if \code{verbose} is \code{FALSE}.}
 
 \item{...}{not used}
 }
