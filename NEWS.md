@@ -14,6 +14,7 @@
   - the R specific code is in src/r-cran-compatibility: r-cran-compatibility.cpp (stdout/stderr, std::cout/std::cerr, abort(), the log messages of transcribe.cpp and interrupting a transcription with CTRL+C)
   - src/transcribe-cpp/ggml/src/ggml.c and ggml.cpp: with R_CRAN_COMPATIBILITY, no backtrace (forking gdb/lldb) and no terminate handler
   - src/transcribe-cpp/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
+  - src/transcribe-cpp/src/arch/gigaam/encoder.cpp and model.cpp: larger buffers for the enc.stage.%zu.out tensor names (-Wformat-truncation), submitted upstream
   - src/transcribe-cpp/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
   - src/transcribe-cpp/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics, with R_CRAN_COMPATIBILITY GGML_ALL_WARNINGS is turned off
   - src/transcribe-cpp/ggml/src/ggml-cpu/ggml-cpu.c: do not use THREAD_POWER_THROTTLING_STATE with MinGW as the headers of Rtools do not define it
