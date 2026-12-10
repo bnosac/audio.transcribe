@@ -55,7 +55,7 @@ The model family (Whisper, Parakeet, Canary, Cohere, Qwen3-ASR, Voxtral, Granite
 Pretrained models can be downloaded with \code{\link{transcribe_download_model}}, \code{\link{transcribe_models}} lists them.
 }
 \examples{
-path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+path <- transcribe_download_model("whisper-tiny")
 model <- transcribe(path, backend = "cpu", threads = 1)
 model
 model$info$languages
@@ -65,7 +65,7 @@ model <- transcribe(path, backend = "auto", threads = 1)
 model$info$backend
 
 ## By name: downloads the model to model_dir if it is not there yet
-model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 1)
+model <- transcribe("whisper-tiny", threads = 1)
 
 ## cleanup
 file.remove(path$file_model)
