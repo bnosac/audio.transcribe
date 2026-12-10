@@ -196,6 +196,40 @@ head(trans$words, 5)
 5    5       1 3.51 3.62         en
 ```
 
+Dutch audio with the larger `cohere-transcribe-2.0` model (2.4 GB in Q8_0). The audio is a clip from [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC-BY-4.0) which is part of the package.
+
+```r
+model <- transcribe("cohere-transcribe-2.0")
+audio <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, language = "nl")
+trans
+```
+
+```
+transcribe.cpp transcription of 14.6 seconds of audio (took 2.24 seconds)
+De eerste kerstbloesemfeesten van Japan werden georganiseerd door de
+keizer en waren alleen bedoeld voor hemzelf en andere aristocraten aan
+het keizerlijke hof.
+```
+
+The reference transcription in FLEURS is: *De eerste kersenbloesemfeesten van Japan werden georganiseerd door de keizer en waren alleen bedoeld voor hemzelf en andere aristocraten aan het keizerlijk hof.*
+
+```r
+head(trans$words, 8)
+```
+
+```
+  word segment from   to                text
+1    1       1 2.79 2.88                  De
+2    2       1 2.88 3.27              eerste
+3    3       1 3.34 4.73 kerstbloesemfeesten
+4    4       1 4.73 4.88                 van
+5    5       1 4.88 5.30               Japan
+6    6       1 5.30 5.60              werden
+7    7       1 5.60 6.37       georganiseerd
+8    8       1 6.38 6.48                door
+```
+
 Without `language`, the model works out the language itself. With `style = "clean"`, fillers, repetitions and false starts are removed from the transcription, `style = "verbatim"` (the default) keeps them.
 
 ```r
