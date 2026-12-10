@@ -96,7 +96,7 @@ model
 
 ```
 transcribe.cpp speech-to-text model
-  - file: C:/Users/jan/models/parakeet-tdt_ctc-110m-Q8_0.gguf
+  - file: D:/Work/RForgeBNOSAC/BNOSAC/audio.transcribe/dev/readme/parakeet-tdt_ctc-110m-Q8_0.gguf
   - name: Parakeet TDT-CTC 110M
   - architecture: parakeet (variant: tdt_ctc-110m)
   - backend: CPU (13th Gen Intel(R) Core(TM) i9-13900HX)
@@ -112,7 +112,7 @@ trans
 ```
 
 ```
-transcribe.cpp transcription of 11.0 seconds of audio (took 1.04 seconds)
+transcribe.cpp transcription of 11.0 seconds of audio (took 0.22 seconds)
 And so my fellow Americans, ask not what your country can do for you.
 Ask what you can do for your country.
 ```
@@ -160,7 +160,7 @@ model
 
 ```
 transcribe.cpp speech-to-text model
-  - file: C:/Users/jan/models/cohere-transcribe-2.0-nano-Q8_0.gguf
+  - file: D:/Work/RForgeBNOSAC/BNOSAC/audio.transcribe/dev/readme/cohere-transcribe-2.0-nano-Q8_0.gguf
   - name: Cohere Transcribe 2.0 nano
   - architecture: cohere_v2 (variant: cohere-transcribe-2.0-nano)
   - backend: CPU (13th Gen Intel(R) Core(TM) i9-13900HX)
@@ -179,7 +179,7 @@ trans
 ```
 
 ```
-transcribe.cpp transcription of 10.2 seconds of audio (took 1.74 seconds)
+transcribe.cpp transcription of 10.2 seconds of audio (took 0.81 seconds)
 L'accident a eu lieu en terrain montagneux, et il semblerait que cela
 ait été causé par un incendie malveillant.
 ```
@@ -207,7 +207,7 @@ trans
 ```
 
 ```
-transcribe.cpp transcription of 14.6 seconds of audio (took 2.24 seconds)
+transcribe.cpp transcription of 14.6 seconds of audio (took 3.80 seconds)
 De eerste kerstbloesemfeesten van Japan werden georganiseerd door de
 keizer en waren alleen bedoeld voor hemzelf en andere aristocraten aan
 het keizerlijke hof.
@@ -235,6 +235,16 @@ Without `language`, the model works out the language itself. With `style = "clea
 
 ```r
 trans <- predict(model, newdata = "fleurs-fr.wav")
+trans
+```
+
+```
+transcribe.cpp transcription of 10.2 seconds of audio (took 2.63 seconds)
+L'accident a eu lieu en terrain montagneux, et il semblerait que cela
+ait été causé par un incendie malveillant.
+```
+
+```r
 trans <- predict(model, newdata = "fleurs-fr.wav", language = "fr", style = "clean")
 ```
 
@@ -244,18 +254,69 @@ Other options of `predict` (which ones are used depends on the model, see the `f
 
 ```r
 model <- transcribe("whisper-tiny")
+audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
 ## language: a language code or NULL / 'auto' to let the model detect it
-trans <- predict(model, newdata = audio, language = "en")
-## translate to English
-trans <- predict(model, newdata = audio, language = "nl", task = "translate")
+trans <- predict(model, newdata = audio)
+trans$language
+```
+
+```
+[1] "en"
+```
+
+```r
 ## timestamps: 'auto', 'none', 'segment', 'word' or 'token'
-trans <- predict(model, newdata = audio, timestamps = "segment")
+trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
+trans$segments
+```
+
+```
+  segment from   to
+1       1    0 10.5
+                                                                                                        text
+1 And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.
+  speaker
+1      NA
+```
+
+```r
 ## context prompt or custom vocabulary
 trans <- predict(model, newdata = audio, prompt = "A speech of John F. Kennedy")
 trans <- predict(model, newdata = audio, vocabulary = c("BNOSAC", "transcribe.cpp"))
 ## numeric vector of 16 kHz audio samples in [-1, 1]
 x     <- transcribe_read_wav(audio)
+str(x)
+```
+
+```
+List of 2
+ $ samples    : num [1:176000] 0 0 0 0 0 0 0 0 0 0 ...
+ $ sample_rate: int 16000
+```
+
+```r
 trans <- predict(model, newdata = x$samples)
+trans$text
+```
+
+```
+[1] "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country."
+```
+
+Whisper models can translate to English with `task = "translate"`. Use a larger model than `whisper-tiny` for this, e.g. `whisper-small` (`whisper-large-v3-turbo` does not support translation).
+
+```r
+model <- transcribe("whisper-small")
+audio <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+trans <- predict(model, newdata = audio, language = "nl", task = "translate")
+trans
+```
+
+```
+transcribe.cpp transcription of 14.6 seconds of audio (took 2.44 seconds)
+The first Christmas blossom parties of Japan were organized by the
+Kaiser and were meant only for himself and other illustrious creatures
+of the Kaiser's court.
 ```
 
 Other model specific options are `punctuation`, `itn` (inverse text normalisation), `diarize` (speaker attribution), `style` ('verbatim' or 'clean') and `target_language`.
