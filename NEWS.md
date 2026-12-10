@@ -15,6 +15,8 @@
   - with TRANSCRIBE_R_PACKAGE, src/r-compat/transcribe-r-compat.h is force-included in all C/C++ files of transcribe.cpp and ggml: output on stdout/stderr goes to the R console and abort() gives an R error
   - src/transcribe/ggml/src/ggml.c and ggml.cpp: with TRANSCRIBE_R_PACKAGE, no backtrace (forking gdb/lldb) and no terminate handler
   - src/transcribe/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
+  - src/transcribe/src/arch/gigaam: larger buffers for tensor names (-Wformat-truncation)
+  - src/transcribe/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
   - src/transcribe/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics
   - src/transcribe/ggml/src/ggml-cpu/ggml-cpu.c: do not use THREAD_POWER_THROTTLING_STATE with MinGW as the headers of Rtools do not define it
   - src/wav: WAV reader from the examples/common folder of transcribe.cpp

@@ -232,6 +232,8 @@ target_link_libraries(transcribe
 if(APPLE)
     target_link_libraries(transcribe PRIVATE "-framework Accelerate")
     target_compile_definitions(transcribe PRIVATE TRANSCRIBE_HAS_BLAS=1)
+    # the new CBLAS interface of Accelerate, as in ggml-cpu (the old one is deprecated since macOS 13.3)
+    target_compile_definitions(transcribe PRIVATE ACCELERATE_NEW_LAPACK)
 elseif(TRANSCRIBE_USE_SYSTEM_BLAS)
     # BLA_VENDOR can be set by the user to prefer a specific BLAS
     # (e.g. -DBLA_VENDOR=OpenBLAS). find_package probes the system.
