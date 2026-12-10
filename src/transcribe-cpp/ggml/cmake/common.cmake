@@ -117,7 +117,7 @@ function(ggml_cuda_fattn_vec_instances DIR OUT_SRCS)
 
     set(SRCS "")
     foreach (COMBINATION IN LISTS FA_COMBINATIONS)
-        set(SRC "${DIR}/ti/fattn-vec-instance-${COMBINATION}.cu")
+        set(SRC "${DIR}/template-instances/fattn-vec-instance-${COMBINATION}.cu")
         if (NOT EXISTS "${SRC}")
             message(FATAL_ERROR "FlashAttention template instance \"${SRC}\" does not exist")
         endif()

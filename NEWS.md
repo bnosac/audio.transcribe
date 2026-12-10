@@ -8,17 +8,15 @@
 ## CHANGES IN audio.transcribe VERSION 0.1.0
 
 - Initial version based on transcribe.cpp version 0.6.0, commit fcdf11ce393741db1bf7a84c9d3b6d74c6684866 (Mon Dec 7 2026)
-  - transcribe.cpp is in src/transcribe
-  - only the CPU, CUDA, Vulkan and Metal backends of ggml are included (src/transcribe/ggml/src), the other ggml backends, the examples, tests, tools, bindings, scripts and docs of transcribe.cpp are removed
-  - folders renamed such that all file paths are at most 100 bytes (as required by R CMD check): src/transcribe/ggml/src/ggml-cuda/template-instances to ti, src/transcribe/ggml/src/ggml-vulkan/vulkan-shaders/feature-tests to ft
-  - src/transcribe/CMakeLists.txt: record the upstream commit as there is no .git folder, add the transcribe-linkprobe target which is used by configure to find out what to link to and add option TRANSCRIBE_R_PACKAGE
+  - only the CPU, CUDA, Vulkan and Metal backends of ggml are included (src/transcribe-cpp/ggml/src), the other ggml backends, the examples, tests, tools, bindings, scripts and docs of transcribe.cpp are removed
+  - src/transcribe-cpp/CMakeLists.txt: record the upstream commit as there is no .git folder, add the transcribe-linkprobe target which is used by configure to find out what to link to and add option TRANSCRIBE_R_PACKAGE
   - with TRANSCRIBE_R_PACKAGE, src/r-compat/transcribe-r-compat.h is force-included in all C/C++ files of transcribe.cpp and ggml: output on stdout/stderr goes to the R console and abort() gives an R error
-  - src/transcribe/ggml/src/ggml.c and ggml.cpp: with TRANSCRIBE_R_PACKAGE, no backtrace (forking gdb/lldb) and no terminate handler
-  - src/transcribe/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
-  - src/transcribe/src/arch/gigaam: larger buffers for tensor names (-Wformat-truncation)
-  - src/transcribe/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
-  - src/transcribe/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics
-  - src/transcribe/ggml/src/ggml-cpu/ggml-cpu.c: do not use THREAD_POWER_THROTTLING_STATE with MinGW as the headers of Rtools do not define it
+  - src/transcribe-cpp/ggml/src/ggml.c and ggml.cpp: with TRANSCRIBE_R_PACKAGE, no backtrace (forking gdb/lldb) and no terminate handler
+  - src/transcribe-cpp/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
+  - src/transcribe-cpp/src/arch/gigaam: larger buffers for tensor names (-Wformat-truncation)
+  - src/transcribe-cpp/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
+  - src/transcribe-cpp/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics
+  - src/transcribe-cpp/ggml/src/ggml-cpu/ggml-cpu.c: do not use THREAD_POWER_THROTTLING_STATE with MinGW as the headers of Rtools do not define it
   - src/wav: WAV reader from the examples/common folder of transcribe.cpp
 - transcribe.cpp and ggml are built with cmake in the configure script
   - CPU backend by default, Metal on Apple Silicon
