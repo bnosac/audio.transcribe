@@ -68,11 +68,11 @@ transcribe_models <- function(role = "asr"){
 #' @export
 #' @seealso \code{\link{transcribe}}, \code{\link{transcribe_models}}
 #' @examples
-#' \donttest{
 #' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
 #' path
-#' if(file.exists(path$file_model)) file.remove(path$file_model)
-#' }
+#' ## the file is not downloaded again if it already exists
+#' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+#' path$download_failed
 transcribe_download_model <- function(x = "whisper-tiny",
                                       quantization = "Q8_0",
                                       model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
