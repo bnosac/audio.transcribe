@@ -10,6 +10,8 @@
  *  - CTRL+C / ESC in R interrupts a transcription
  * The functions writing to the buffer can be called from any thread, they do not call the R API.
  */
+/* R_NO_REMAP: no macros like length(x) from Rinternals.h, these break the C++ standard headers (libc++ on macOS) */
+#define R_NO_REMAP
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Print.h>
