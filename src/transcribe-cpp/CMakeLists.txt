@@ -500,13 +500,10 @@ endif()
 # run it: its configure script reads the link line CMake generates for it
 # (CMakeFiles/transcribe-linkprobe.dir/link.txt) to know exactly which static
 # libraries and system libraries (CUDA, Vulkan, Metal frameworks, ...) the
-# R package shared library needs to link to.
-option(R_CRAN_COMPATIBILITY_LINKPROBE "Build the link probe used by the R package" OFF)
-if(R_CRAN_COMPATIBILITY_LINKPROBE)
+# R package shared library needs to link to. Only built with R_CRAN_COMPATIBILITY.
+if(R_CRAN_COMPATIBILITY)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp "int main() { return 0; }\n")
-    add_executable(transcribe-linkprobe ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp)
-    if(R_CRAN_COMPATIBILITY)
-        target_sources(transcribe-linkprobe PRIVATE ${R_CRAN_COMPATIBILITY_DIR}/linkprobe-stubs.cpp)
-    endif()
+    add_executable(transcribe-linkprobe ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp
+                   ${R_CRAN_COMPATIBILITY_DIR}/linkprobe-stubs.cpp)
     target_link_libraries(transcribe-linkprobe PRIVATE transcribe ggml)
 endif()
