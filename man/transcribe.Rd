@@ -12,7 +12,7 @@ transcribe(
   kv_type = c("auto", "f32", "f16"),
   n_ctx = 0L,
   mmap = TRUE,
-  verbose = 1L,
+  verbose = FALSE,
   ...
 )
 }
@@ -35,7 +35,8 @@ A GPU backend can only be used if the package was installed with support for it,
 
 \item{mmap}{logical indicating to memory-map the model file (only on CPU and Metal). Defaults to \code{TRUE}. Set to \code{FALSE} to copy the weights in memory.}
 
-\item{verbose}{integer: 0 shows no messages of transcribe.cpp, 1 shows warnings and errors, 2 also shows informational messages. Defaults to 1.}
+\item{verbose}{logical indicating to show the informational messages, warnings and errors of transcribe.cpp on the console. Defaults to \code{FALSE}.
+Errors are always added to the R error message, also if \code{verbose} is \code{FALSE}.}
 
 \item{...}{further arguments passed on to \code{\link{transcribe_download_model}} in case \code{x} is the name of a model, e.g. \code{quantization} or \code{model_dir}}
 }

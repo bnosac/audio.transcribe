@@ -13,7 +13,8 @@
 #' @param kv_type the data type of the key/values in the attention: 'auto', 'f32' or 'f16'. Defaults to 'auto' (f16 for quantized models, f32 otherwise)
 #' @param n_ctx optionally lower the context window of the decoder (in tokens) for models with a decoder to save memory. Defaults to 0, the model maximum.
 #' @param mmap logical indicating to memory-map the model file (only on CPU and Metal). Defaults to \code{TRUE}. Set to \code{FALSE} to copy the weights in memory.
-#' @param verbose integer: 0 shows no messages of transcribe.cpp, 1 shows warnings and errors, 2 also shows informational messages. Defaults to 1.
+#' @param verbose logical indicating to show the informational messages, warnings and errors of transcribe.cpp on the console. Defaults to \code{FALSE}.
+#' Errors are always added to the R error message, also if \code{verbose} is \code{FALSE}.
 #' @param ... further arguments passed on to \code{\link{transcribe_download_model}} in case \code{x} is the name of a model, e.g. \code{quantization} or \code{model_dir}
 #' @return an object of class \code{transcribe} which is a list with elements
 #' \itemize{
@@ -46,10 +47,11 @@ transcribe <- function(x = "whisper-tiny",
                        kv_type = c("auto", "f32", "f16"),
                        n_ctx = 0L,
                        mmap = TRUE,
-                       verbose = 1L,
+                       verbose = FALSE,
                        ...){
     backend <- match.arg(backend)
     kv_type <- match.arg(kv_type)
+    stopifnot(is.logical(verbose), length(verbose) == 1, !is.na(verbose))
     if(inherits(x, "transcribe_download")){
         x <- x$file_model
     }
@@ -70,7 +72,7 @@ transcribe <- function(x = "whisper-tiny",
                                    threads = as.integer(threads),
                                    kv_type = c(auto = 0L, f32 = 1L, f16 = 2L)[[kv_type]],
                                    n_ctx = as.integer(n_ctx),
-                                   verbose = as.integer(verbose))
+                                   verbose = if(verbose) 2L else 0L)
     out <- list(file = x, model = model, info = transcribe_model_information(model))
     class(out) <- "transcribe"
     out
@@ -126,7 +128,8 @@ print.transcribe <- function(x, ...){
 #' @param target_language the language to translate to if \code{task} is 'translate'
 #' @param keep_special_tags logical indicating to keep special tags (e.g. language or emotion tags) in the text. Defaults to \code{FALSE}.
 #' @param spec_k_drafts integer with the number of tokens to draft in speculative decoding (only for models which support this). Defaults to -1 meaning the model default. 0 disables it.
-#' @param verbose integer: 0 shows no messages of transcribe.cpp, 1 shows warnings and errors, 2 also shows informational messages. Defaults to 1.
+#' @param verbose logical indicating to show the informational messages, warnings and errors of transcribe.cpp on the console. Defaults to \code{FALSE}.
+#' Errors are always added to the R error message, also if \code{verbose} is \code{FALSE}.
 #' @param ... not used
 #' @return an object of class \code{transcribe_transcription} which is a list with elements
 #' \itemize{
@@ -202,9 +205,10 @@ predict.transcribe <- function(object, newdata,
                                target_language = NULL,
                                keep_special_tags = FALSE,
                                spec_k_drafts = -1L,
-                               verbose = 1L,
+                               verbose = FALSE,
                                ...){
     stopifnot(inherits(object, "transcribe"))
+    stopifnot(is.logical(verbose), length(verbose) == 1, !is.na(verbose))
     task       <- match.arg(task)
     timestamps <- match.arg(timestamps)
     style      <- match.arg(style)
@@ -233,7 +237,7 @@ predict.transcribe <- function(object, newdata,
         target_language = txt(target_language),
         keep_special_tags = isTRUE(keep_special_tags),
         spec_k_drafts = as.integer(spec_k_drafts),
-        verbose = as.integer(verbose))
+        verbose = if(verbose) 2L else 0L)
     start <- Sys.time()
     if(is.character(newdata)){
         stopifnot(length(newdata) == 1, file.exists(newdata))

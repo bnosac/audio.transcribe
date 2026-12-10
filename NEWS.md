@@ -1,3 +1,7 @@
+## CHANGES IN audio.transcribe VERSION 0.1.1
+
+- transcribe and predict.transcribe: argument verbose is now TRUE/FALSE and defaults to FALSE. With verbose = TRUE the informational messages, warnings and errors of transcribe.cpp are shown. Errors are always added to the R error message.
+
 ## CHANGES IN audio.transcribe VERSION 0.1.0
 
 - Initial version based on transcribe.cpp version 0.6.0, commit fcdf11ce393741db1bf7a84c9d3b6d74c6684866 (Mon Dec 7 2026)
