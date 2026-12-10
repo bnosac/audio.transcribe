@@ -90,33 +90,46 @@ split longer audio yourself, e.g. at pauses found with a voice activity detector
 Press CTRL+C / ESC to interrupt a running transcription.
 }
 \examples{
-\dontrun{
-model <- transcribe("whisper-tiny")
+path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+model <- transcribe(path, threads = 1)
 audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
 trans <- predict(model, newdata = audio)
 trans
 trans$segments
 trans$tokens
 
-model <- transcribe("parakeet-tdt-0.6b-v3")
-trans <- predict(model, newdata = audio)
-trans$tokens
-
-model <- transcribe("whisper-large-v3-turbo")
-trans <- predict(model, newdata = audio, language = "en")
-trans <- predict(model, newdata = audio, timestamps = "segment")
+trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
+trans$segments
 
 ## Audio as a numeric vector of 16 kHz samples
 x     <- transcribe_read_wav(audio)
 trans <- predict(model, newdata = x$samples)
+trans$text
 
 ## If you have audio which is not 16 kHz WAV,
 ## consider using R package av to convert it to the desired format
-library(av)
-av_audio_convert("audio.mp3", output = "audio.wav",
-                 format = "wav", channels = 1, sample_rate = 16000)
-trans <- predict(model, newdata = "audio.wav")
+if(require(av)){
+  mp3 <- file.path(tempdir(), "jfk.mp3")
+  wav <- file.path(tempdir(), "jfk-16khz.wav")
+  av_audio_convert(audio, output = mp3, verbose = FALSE)
+  av_audio_convert(mp3, output = wav, format = "wav",
+                   channels = 1, sample_rate = 16000, verbose = FALSE)
+  trans <- predict(model, newdata = wav)
+  trans$text
+  file.remove(mp3, wav)
 }
+
+## Cohere Transcribe 2: 14 languages with punctuation and word timestamps
+cohere <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M",
+                                    model_dir = tempdir())
+model  <- transcribe(cohere, threads = 1)
+audio  <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+trans  <- predict(model, newdata = audio, language = "nl", timestamps = "word")
+trans$text
+trans$words
+
+## cleanup
+file.remove(path$file_model, cohere$file_model)
 }
 \seealso{
 \code{\link{transcribe}}

@@ -42,11 +42,13 @@ See \code{\link{transcribe_models}} for the list of available models and quantiz
 Note that the models have their own license, which is shown in \code{\link{transcribe_models}}.
 }
 \examples{
-\donttest{
 path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
 path
-if(file.exists(path$file_model)) file.remove(path$file_model)
-}
+## the file is not downloaded again if it already exists
+path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+
+## cleanup
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{transcribe}}, \code{\link{transcribe_models}}

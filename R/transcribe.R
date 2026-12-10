@@ -25,16 +25,20 @@
 #' @export
 #' @seealso \code{\link{predict.transcribe}}, \code{\link{transcribe_download_model}}, \code{\link{transcribe_models}}, \code{\link{transcribe_devices}}
 #' @examples
-#' \dontrun{
-#' model <- transcribe("whisper-tiny")
-#' model <- transcribe("parakeet-tdt-0.6b-v3", quantization = "Q8_0")
-#' model <- transcribe("whisper-large-v3-turbo", backend = "cuda")
-#' model <- transcribe("whisper-large-v3-turbo", backend = "vulkan")
-#'
-#' path  <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-#' model <- transcribe(path, backend = "cpu", threads = 4)
+#' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+#' model <- transcribe(path, backend = "cpu", threads = 1)
 #' model
-#' }
+#' model$info$languages
+#'
+#' ## A GPU if the package was installed with support for one, otherwise the CPU
+#' model <- transcribe(path, backend = "auto", threads = 1)
+#' model$info$backend
+#'
+#' ## By name: downloads the model to model_dir if it is not there yet
+#' model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 1)
+#'
+#' ## cleanup
+#' file.remove(path$file_model)
 transcribe <- function(x = "whisper-tiny",
                        backend = c("auto", "cpu", "cuda", "vulkan", "metal"),
                        device = NULL,
@@ -144,33 +148,46 @@ print.transcribe <- function(x, ...){
 #' @export
 #' @seealso \code{\link{transcribe}}
 #' @examples
-#' \dontrun{
-#' model <- transcribe("whisper-tiny")
+#' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+#' model <- transcribe(path, threads = 1)
 #' audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
 #' trans <- predict(model, newdata = audio)
 #' trans
 #' trans$segments
 #' trans$tokens
 #'
-#' model <- transcribe("parakeet-tdt-0.6b-v3")
-#' trans <- predict(model, newdata = audio)
-#' trans$tokens
-#'
-#' model <- transcribe("whisper-large-v3-turbo")
-#' trans <- predict(model, newdata = audio, language = "en")
-#' trans <- predict(model, newdata = audio, timestamps = "segment")
+#' trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
+#' trans$segments
 #'
 #' ## Audio as a numeric vector of 16 kHz samples
 #' x     <- transcribe_read_wav(audio)
 #' trans <- predict(model, newdata = x$samples)
+#' trans$text
 #'
 #' ## If you have audio which is not 16 kHz WAV,
 #' ## consider using R package av to convert it to the desired format
-#' library(av)
-#' av_audio_convert("audio.mp3", output = "audio.wav",
-#'                  format = "wav", channels = 1, sample_rate = 16000)
-#' trans <- predict(model, newdata = "audio.wav")
+#' if(require(av)){
+#'   mp3 <- file.path(tempdir(), "jfk.mp3")
+#'   wav <- file.path(tempdir(), "jfk-16khz.wav")
+#'   av_audio_convert(audio, output = mp3, verbose = FALSE)
+#'   av_audio_convert(mp3, output = wav, format = "wav",
+#'                    channels = 1, sample_rate = 16000, verbose = FALSE)
+#'   trans <- predict(model, newdata = wav)
+#'   trans$text
+#'   file.remove(mp3, wav)
 #' }
+#'
+#' ## Cohere Transcribe 2: 14 languages with punctuation and word timestamps
+#' cohere <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M",
+#'                                     model_dir = tempdir())
+#' model  <- transcribe(cohere, threads = 1)
+#' audio  <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+#' trans  <- predict(model, newdata = audio, language = "nl", timestamps = "word")
+#' trans$text
+#' trans$words
+#'
+#' ## cleanup
+#' file.remove(path$file_model, cohere$file_model)
 predict.transcribe <- function(object, newdata,
                                language = NULL,
                                task = c("transcribe", "translate", "instruct"),
