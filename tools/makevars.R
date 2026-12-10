@@ -46,4 +46,7 @@ libs   <- paste(tokens, collapse = " ")
 
 makevars <- readLines(file.path("src", "Makevars.in"), warn = FALSE)
 makevars <- gsub("@TRANSCRIBE_LIBS@", libs, makevars, fixed = TRUE)
-writeLines(makevars, file.path("src", "Makevars"))
+## LF line endings, also on Windows (R CMD check warns on Makefiles with CRLF line endings)
+con <- file(file.path("src", "Makevars"), open = "wb")
+writeLines(makevars, con = con, sep = "\n")
+close(con)

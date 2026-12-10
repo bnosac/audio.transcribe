@@ -3,17 +3,17 @@ This R package is distributed under the MIT license: https://opensource.org/lice
 The package also includes 3rd party open source software components.
 The following is a list of these components. The full copies of the license agreements of these components are included in the source package at the indicated paths.
 
-- transcribe.cpp (all code under src/transcribe-cpp except the ggml folder, as retrieved from https://github.com/handy-computer/transcribe.cpp): MIT License, Copyright (c) 2026 The transcribe.cpp authors. See src/transcribe-cpp/LICENSE
-- ggml (all code under src/transcribe-cpp/ggml, vendored by transcribe.cpp from https://github.com/ggml-org/ggml): MIT License, Copyright (c) 2023-2026 The ggml authors. See src/transcribe-cpp/ggml/LICENSE
-- miniz (src/transcribe-cpp/src/third_party/miniz): MIT License, Copyright 2013-2014 RAD Game Tools and Valve Software, Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC. See src/transcribe-cpp/src/third_party/miniz/LICENSE
-- Silero VAD (src/transcribe-cpp/src/transcribe-vad.cpp is translated from it): MIT License, Copyright (c) 2020-present Silero Team. See src/transcribe-cpp/src/third_party/silero_vad/LICENSE
+- transcribe.cpp (all code under src/transcribe except the ggml folder, as retrieved from https://github.com/handy-computer/transcribe.cpp): MIT License, Copyright (c) 2026 The transcribe.cpp authors. See src/transcribe/LICENSE
+- ggml (all code under src/transcribe/ggml, vendored by transcribe.cpp from https://github.com/ggml-org/ggml): MIT License, Copyright (c) 2023-2026 The ggml authors. See src/transcribe/ggml/LICENSE
+- miniz (src/transcribe/src/third_party/miniz): MIT License, Copyright 2013-2014 RAD Game Tools and Valve Software, Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC. See src/transcribe/src/third_party/miniz/LICENSE
+- Silero VAD (src/transcribe/src/transcribe-vad.cpp is translated from it): MIT License, Copyright (c) 2020-present Silero Team. See src/transcribe/src/third_party/silero_vad/LICENSE
 - src/wav/wav.cpp, src/wav/wav.h: taken from the examples of transcribe.cpp, MIT License, Copyright (c) 2026 The transcribe.cpp authors
 - src/wav/dr_wav.h: dr_wav by David Reid (https://github.com/mackron/dr_libs), Public Domain (Unlicense) or MIT No Attribution
 - inst/samples/jfk.wav: taken from https://github.com/handy-computer/transcribe.cpp (originally from https://github.com/ggerganov/whisper.cpp), MIT License
 - inst/samples/fleurs-nl.wav: utterance 8386569914985284136 of the Dutch (nl_nl) dev split of the FLEURS dataset
   (https://huggingface.co/datasets/google/fleurs, Conneau et al. 2022, arXiv:2205.12446), CC-BY-4.0 License
 
-See src/transcribe-cpp/THIRD-PARTY-LICENSES.md for the license texts.
+See src/transcribe/THIRD-PARTY-LICENSES.md for the license texts.
 
 MIT License
 

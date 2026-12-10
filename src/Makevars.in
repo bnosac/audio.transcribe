@@ -4,7 +4,12 @@
 ##  - PKG_LIBS are the libraries cmake links an executable using transcribe.cpp to
 ##
 CXX_STD = CXX17
-PKG_CPPFLAGS = -DSTRICT_R_HEADERS -DTRANSCRIBE_STATIC -I./transcribe-cpp/include -I./wav
+PKG_CPPFLAGS = -DSTRICT_R_HEADERS -DTRANSCRIBE_STATIC -I./transcribe/include -I./wav
 PKG_LIBS = @TRANSCRIBE_LIBS@
 OBJECTS = wav/wav.o rcpp_transcribe.o RcppExports.o
+
+## The cmake build folder is no longer needed once the package library is linked
+.PHONY: all
+all: $(SHLIB)
+	@rm -rf build
 ####################################################################################
