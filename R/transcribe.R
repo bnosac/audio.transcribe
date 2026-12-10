@@ -26,18 +26,16 @@
 #' @seealso \code{\link{predict.transcribe}}, \code{\link{transcribe_download_model}}, \code{\link{transcribe_models}}, \code{\link{transcribe_devices}}
 #' @examples
 #' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-#' if(!path$download_failed){
-#'   model <- transcribe(path, backend = "cpu", threads = 2)
-#'   model
-#'   model$info$languages
+#' model <- transcribe(path, backend = "cpu", threads = 2)
+#' model
+#' model$info$languages
 #'
-#'   ## A GPU if the package was installed with support for one, otherwise the CPU
-#'   model <- transcribe(path, backend = "auto", threads = 2)
-#'   model$info$backend
+#' ## A GPU if the package was installed with support for one, otherwise the CPU
+#' model <- transcribe(path, backend = "auto", threads = 2)
+#' model$info$backend
 #'
-#'   ## By name: downloads the model to model_dir if it is not there yet
-#'   model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 2)
-#' }
+#' ## By name: downloads the model to model_dir if it is not there yet
+#' model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 2)
 transcribe <- function(x = "whisper-tiny",
                        backend = c("auto", "cpu", "cuda", "vulkan", "metal"),
                        device = NULL,
@@ -148,33 +146,31 @@ print.transcribe <- function(x, ...){
 #' @seealso \code{\link{transcribe}}
 #' @examples
 #' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-#' if(!path$download_failed){
-#'   model <- transcribe(path, threads = 2)
-#'   audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
-#'   trans <- predict(model, newdata = audio)
-#'   trans
-#'   trans$segments
-#'   trans$tokens
+#' model <- transcribe(path, threads = 2)
+#' audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
+#' trans <- predict(model, newdata = audio)
+#' trans
+#' trans$segments
+#' trans$tokens
 #'
-#'   trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
-#'   trans$segments
+#' trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
+#' trans$segments
 #'
-#'   ## Audio as a numeric vector of 16 kHz samples
-#'   x     <- transcribe_read_wav(audio)
-#'   trans <- predict(model, newdata = x$samples)
+#' ## Audio as a numeric vector of 16 kHz samples
+#' x     <- transcribe_read_wav(audio)
+#' trans <- predict(model, newdata = x$samples)
+#' trans$text
+#'
+#' ## If you have audio which is not 16 kHz WAV,
+#' ## consider using R package av to convert it to the desired format
+#' if(requireNamespace("av", quietly = TRUE)){
+#'   mp3 <- file.path(tempdir(), "jfk.mp3")
+#'   wav <- file.path(tempdir(), "jfk-16khz.wav")
+#'   av::av_audio_convert(audio, output = mp3, verbose = FALSE)
+#'   av::av_audio_convert(mp3, output = wav, format = "wav",
+#'                        channels = 1, sample_rate = 16000, verbose = FALSE)
+#'   trans <- predict(model, newdata = wav)
 #'   trans$text
-#'
-#'   ## If you have audio which is not 16 kHz WAV,
-#'   ## consider using R package av to convert it to the desired format
-#'   if(requireNamespace("av", quietly = TRUE)){
-#'     mp3 <- file.path(tempdir(), "jfk.mp3")
-#'     wav <- file.path(tempdir(), "jfk-16khz.wav")
-#'     av::av_audio_convert(audio, output = mp3, verbose = FALSE)
-#'     av::av_audio_convert(mp3, output = wav, format = "wav",
-#'                          channels = 1, sample_rate = 16000, verbose = FALSE)
-#'     trans <- predict(model, newdata = wav)
-#'     trans$text
-#'   }
 #' }
 predict.transcribe <- function(object, newdata,
                                language = NULL,

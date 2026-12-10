@@ -91,33 +91,31 @@ Press CTRL+C / ESC to interrupt a running transcription.
 }
 \examples{
 path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-if(!path$download_failed){
-  model <- transcribe(path, threads = 2)
-  audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
-  trans <- predict(model, newdata = audio)
-  trans
-  trans$segments
-  trans$tokens
+model <- transcribe(path, threads = 2)
+audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
+trans <- predict(model, newdata = audio)
+trans
+trans$segments
+trans$tokens
 
-  trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
-  trans$segments
+trans <- predict(model, newdata = audio, language = "en", timestamps = "segment")
+trans$segments
 
-  ## Audio as a numeric vector of 16 kHz samples
-  x     <- transcribe_read_wav(audio)
-  trans <- predict(model, newdata = x$samples)
+## Audio as a numeric vector of 16 kHz samples
+x     <- transcribe_read_wav(audio)
+trans <- predict(model, newdata = x$samples)
+trans$text
+
+## If you have audio which is not 16 kHz WAV,
+## consider using R package av to convert it to the desired format
+if(requireNamespace("av", quietly = TRUE)){
+  mp3 <- file.path(tempdir(), "jfk.mp3")
+  wav <- file.path(tempdir(), "jfk-16khz.wav")
+  av::av_audio_convert(audio, output = mp3, verbose = FALSE)
+  av::av_audio_convert(mp3, output = wav, format = "wav",
+                       channels = 1, sample_rate = 16000, verbose = FALSE)
+  trans <- predict(model, newdata = wav)
   trans$text
-
-  ## If you have audio which is not 16 kHz WAV,
-  ## consider using R package av to convert it to the desired format
-  if(requireNamespace("av", quietly = TRUE)){
-    mp3 <- file.path(tempdir(), "jfk.mp3")
-    wav <- file.path(tempdir(), "jfk-16khz.wav")
-    av::av_audio_convert(audio, output = mp3, verbose = FALSE)
-    av::av_audio_convert(mp3, output = wav, format = "wav",
-                         channels = 1, sample_rate = 16000, verbose = FALSE)
-    trans <- predict(model, newdata = wav)
-    trans$text
-  }
 }
 }
 \seealso{
