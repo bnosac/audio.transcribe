@@ -91,7 +91,7 @@ Press CTRL+C / ESC to interrupt a running transcription.
 }
 \examples{
 path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-model <- transcribe(path, threads = 2)
+model <- transcribe(path, threads = 1)
 audio <- system.file(package = "audio.transcribe", "samples", "jfk.wav")
 trans <- predict(model, newdata = audio)
 trans
@@ -122,7 +122,7 @@ if(require(av)){
 ## Cohere Transcribe 2: 14 languages with punctuation and word timestamps
 cohere <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M",
                                     model_dir = tempdir())
-model  <- transcribe(cohere, threads = 2)
+model  <- transcribe(cohere, threads = 1)
 audio  <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
 trans  <- predict(model, newdata = audio, language = "nl", timestamps = "word")
 trans$text

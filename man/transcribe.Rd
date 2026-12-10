@@ -55,16 +55,16 @@ Pretrained models can be downloaded with \code{\link{transcribe_download_model}}
 }
 \examples{
 path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
-model <- transcribe(path, backend = "cpu", threads = 2)
+model <- transcribe(path, backend = "cpu", threads = 1)
 model
 model$info$languages
 
 ## A GPU if the package was installed with support for one, otherwise the CPU
-model <- transcribe(path, backend = "auto", threads = 2)
+model <- transcribe(path, backend = "auto", threads = 1)
 model$info$backend
 
 ## By name: downloads the model to model_dir if it is not there yet
-model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 2)
+model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 1)
 
 ## cleanup
 file.remove(path$file_model)
