@@ -1,0 +1,40 @@
+This R package is distributed under the MIT license: https://opensource.org/licenses/MIT.
+
+The package also includes 3rd party open source software components.
+The following is a list of these components. The full copies of the license agreements of these components are included in the source package at the indicated paths.
+
+- transcribe.cpp (all code under src/transcribe-cpp except the ggml folder, as retrieved from https://github.com/handy-computer/transcribe.cpp): MIT License, Copyright (c) 2026 The transcribe.cpp authors. See src/transcribe-cpp/LICENSE
+- ggml (all code under src/transcribe-cpp/ggml, vendored by transcribe.cpp from https://github.com/ggml-org/ggml): MIT License, Copyright (c) 2023-2026 The ggml authors. See src/transcribe-cpp/ggml/LICENSE
+- miniz (src/transcribe-cpp/src/third_party/miniz): MIT License, Copyright 2013-2014 RAD Game Tools and Valve Software, Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC. See src/transcribe-cpp/src/third_party/miniz/LICENSE
+- Silero VAD (src/transcribe-cpp/src/transcribe-vad.cpp is translated from it): MIT License, Copyright (c) 2020-present Silero Team. See src/transcribe-cpp/src/third_party/silero_vad/LICENSE
+- src/wav/wav.cpp, src/wav/wav.h: taken from the examples of transcribe.cpp, MIT License, Copyright (c) 2026 The transcribe.cpp authors
+- src/wav/dr_wav.h: dr_wav by David Reid (https://github.com/mackron/dr_libs), Public Domain (Unlicense) or MIT No Attribution
+- inst/samples/jfk.wav: taken from https://github.com/handy-computer/transcribe.cpp (originally from https://github.com/ggerganov/whisper.cpp), MIT License
+
+See src/transcribe-cpp/THIRD-PARTY-LICENSES.md for the license texts.
+
+MIT License
+
+Copyright (c) 2026 The transcribe.cpp authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+- Models which can be downloaded with transcribe_download_model are not part of this package and have their own license,
+  which is listed in the license column of transcribe_models(): e.g. MIT, Apache-2.0, CC-BY-4.0, but also non-commercial (CC-BY-NC-4.0)
+  or custom licenses (Moonshine AI Community License, NVIDIA Open Model License, FunASR Model License, ...). Check the license before using a model.
