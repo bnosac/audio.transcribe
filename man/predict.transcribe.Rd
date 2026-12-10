@@ -116,7 +116,11 @@ if(requireNamespace("av", quietly = TRUE)){
                        channels = 1, sample_rate = 16000, verbose = FALSE)
   trans <- predict(model, newdata = wav)
   trans$text
+  file.remove(mp3, wav)
 }
+
+## cleanup
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{transcribe}}

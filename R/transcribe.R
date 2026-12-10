@@ -36,6 +36,9 @@
 #'
 #' ## By name: downloads the model to model_dir if it is not there yet
 #' model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 2)
+#'
+#' ## cleanup
+#' file.remove(path$file_model)
 transcribe <- function(x = "whisper-tiny",
                        backend = c("auto", "cpu", "cuda", "vulkan", "metal"),
                        device = NULL,
@@ -171,7 +174,11 @@ print.transcribe <- function(x, ...){
 #'                        channels = 1, sample_rate = 16000, verbose = FALSE)
 #'   trans <- predict(model, newdata = wav)
 #'   trans$text
+#'   file.remove(mp3, wav)
 #' }
+#'
+#' ## cleanup
+#' file.remove(path$file_model)
 predict.transcribe <- function(object, newdata,
                                language = NULL,
                                task = c("transcribe", "translate", "instruct"),

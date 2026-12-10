@@ -65,6 +65,9 @@ model$info$backend
 
 ## By name: downloads the model to model_dir if it is not there yet
 model <- transcribe("whisper-tiny", model_dir = tempdir(), threads = 2)
+
+## cleanup
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{predict.transcribe}}, \code{\link{transcribe_download_model}}, \code{\link{transcribe_models}}, \code{\link{transcribe_devices}}

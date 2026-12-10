@@ -46,6 +46,9 @@ path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
 path
 ## the file is not downloaded again if it already exists
 path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+
+## cleanup
+file.remove(path$file_model)
 }
 \seealso{
 \code{\link{transcribe}}, \code{\link{transcribe_models}}

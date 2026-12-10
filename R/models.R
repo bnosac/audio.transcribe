@@ -72,6 +72,9 @@ transcribe_models <- function(role = "asr"){
 #' path
 #' ## the file is not downloaded again if it already exists
 #' path <- transcribe_download_model("whisper-tiny", model_dir = tempdir())
+#'
+#' ## cleanup
+#' file.remove(path$file_model)
 transcribe_download_model <- function(x = "whisper-tiny",
                                       quantization = "Q8_0",
                                       model_dir = Sys.getenv("TRANSCRIBE_MODEL_DIR", unset = getwd()),
