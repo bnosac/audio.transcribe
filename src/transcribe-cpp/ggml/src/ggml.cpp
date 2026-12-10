@@ -4,7 +4,7 @@
 #include <exception>
 
 // R package audio.transcribe: do not change the terminate handler of the R process
-#if !defined(TRANSCRIBE_R_PACKAGE)
+#if !defined(R_CRAN_COMPATIBILITY)
 static std::terminate_handler previous_terminate_handler;
 
 GGML_NORETURN static void ggml_uncaught_exception() {
@@ -26,4 +26,4 @@ static bool ggml_uncaught_exception_init = []{
     std::set_terminate(ggml_uncaught_exception);
     return true;
 }();
-#endif // TRANSCRIBE_R_PACKAGE
+#endif // R_CRAN_COMPATIBILITY

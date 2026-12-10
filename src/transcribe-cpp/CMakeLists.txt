@@ -448,15 +448,15 @@ if(WIN32)
     endif()
 endif()
 
-# R package audio.transcribe: force-include ../r-compat/transcribe-r-compat.h in all C/C++ files of
+# R package audio.transcribe: force-include ../r-cran-compatibility/r-cran-compatibility.h in all C/C++ files of
 # ggml and transcribe.cpp, it redirects output on stdout/stderr to the R console and abort() to an R error.
-# TRANSCRIBE_R_PACKAGE also disables the backtrace (forking gdb) and the terminate handler of ggml.
-option(TRANSCRIBE_R_PACKAGE "Build for the R package audio.transcribe" OFF)
-if(TRANSCRIBE_R_PACKAGE)
-    get_filename_component(TRANSCRIBE_R_COMPAT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../r-compat" ABSOLUTE)
-    add_compile_definitions(TRANSCRIBE_R_PACKAGE)
+# R_CRAN_COMPATIBILITY also disables the backtrace (forking gdb) and the terminate handler of ggml.
+option(R_CRAN_COMPATIBILITY "Build for the R package audio.transcribe" OFF)
+if(R_CRAN_COMPATIBILITY)
+    get_filename_component(R_CRAN_COMPATIBILITY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../r-cran-compatibility" ABSOLUTE)
+    add_compile_definitions(R_CRAN_COMPATIBILITY)
     add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-include>"
-                        "$<$<COMPILE_LANGUAGE:C,CXX>:${TRANSCRIBE_R_COMPAT_DIR}/transcribe-r-compat.h>")
+                        "$<$<COMPILE_LANGUAGE:C,CXX>:${R_CRAN_COMPATIBILITY_DIR}/r-cran-compatibility.h>")
 endif()
 
 # ggml's CMake declares its own warning flags; let it.
@@ -501,12 +501,12 @@ endif()
 # (CMakeFiles/transcribe-linkprobe.dir/link.txt) to know exactly which static
 # libraries and system libraries (CUDA, Vulkan, Metal frameworks, ...) the
 # R package shared library needs to link to.
-option(TRANSCRIBE_R_LINKPROBE "Build the link probe used by the R package" OFF)
-if(TRANSCRIBE_R_LINKPROBE)
+option(R_CRAN_COMPATIBILITY_LINKPROBE "Build the link probe used by the R package" OFF)
+if(R_CRAN_COMPATIBILITY_LINKPROBE)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp "int main() { return 0; }\n")
     add_executable(transcribe-linkprobe ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp)
-    if(TRANSCRIBE_R_PACKAGE)
-        target_sources(transcribe-linkprobe PRIVATE ${TRANSCRIBE_R_COMPAT_DIR}/linkprobe-stubs.cpp)
+    if(R_CRAN_COMPATIBILITY)
+        target_sources(transcribe-linkprobe PRIVATE ${R_CRAN_COMPATIBILITY_DIR}/linkprobe-stubs.cpp)
     endif()
     target_link_libraries(transcribe-linkprobe PRIVATE transcribe ggml)
 endif()

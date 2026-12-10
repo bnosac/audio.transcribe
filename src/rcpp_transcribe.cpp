@@ -14,8 +14,8 @@
 #include <vector>
 #include "transcribe.h"
 #include "wav.h"
-#define TRANSCRIBE_R_COMPAT_DECLARATIONS_ONLY
-#include "r-compat/transcribe-r-compat.h"
+#define R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
+#include "r-cran-compatibility/r-cran-compatibility.h"
 
 /*
  * Logging: transcribe.cpp (and ggml) messages are sent to a callback which buffers them.
@@ -39,26 +39,26 @@ static void transcribe_r_log_callback(transcribe_log_level level, const char *ms
 
 /*
  * Console output of transcribe.cpp and ggml
- *   transcribe.cpp and ggml are compiled with r-compat/transcribe-r-compat.h force-included, which redirects
+ *   transcribe.cpp and ggml are compiled with r-cran-compatibility/r-cran-compatibility.h force-included, which redirects
  *   writing to stdout/stderr (printf, fprintf, fputs, std::cout, std::cerr, ...) and abort() to the functions below.
  *   The text is added to the log buffer, stderr text as an error, stdout text as information.
  */
-#define TRANSCRIBE_R_LEVEL_STDOUT 100
-#define TRANSCRIBE_R_LEVEL_STDERR 101
+#define R_CRAN_COMPATIBILITY_LEVEL_STDOUT 100
+#define R_CRAN_COMPATIBILITY_LEVEL_STDERR 101
 extern "C" {
-char transcribe_r_stdout_tag = 0;
-char transcribe_r_stderr_tag = 0;
+char r_cran_compatibility_stdout_tag = 0;
+char r_cran_compatibility_stderr_tag = 0;
 }
 /* The package is loaded on the main R thread */
-static const std::thread::id transcribe_r_main_thread = std::this_thread::get_id();
+static const std::thread::id r_cran_compatibility_main_thread = std::this_thread::get_id();
 
-static int transcribe_r_console_level(FILE *stream) {
-    if (stream == (FILE *) &transcribe_r_stderr_tag) return TRANSCRIBE_R_LEVEL_STDERR;
-    if (stream == (FILE *) &transcribe_r_stdout_tag) return TRANSCRIBE_R_LEVEL_STDOUT;
+static int r_cran_compatibility_console_level(FILE *stream) {
+    if (stream == (FILE *) &r_cran_compatibility_stderr_tag) return R_CRAN_COMPATIBILITY_LEVEL_STDERR;
+    if (stream == (FILE *) &r_cran_compatibility_stdout_tag) return R_CRAN_COMPATIBILITY_LEVEL_STDOUT;
     return -1;
 }
 
-static void transcribe_r_console_write(int level, const char *text, size_t n) {
+static void r_cran_compatibility_console_write(int level, const char *text, size_t n) {
     if (text == NULL || n == 0) return;
     std::lock_guard<std::mutex> lock(transcribe_log_mutex);
     if (transcribe_log_buffer.size() > 10000) return;
@@ -73,8 +73,8 @@ static void transcribe_r_console_write(int level, const char *text, size_t n) {
     transcribe_log_buffer.push_back(std::make_pair(level, std::string(text, n)));
 }
 
-extern "C" int transcribe_r_vfprintf(FILE *stream, const char *format, va_list ap) {
-    int level = transcribe_r_console_level(stream);
+extern "C" int r_cran_compatibility_vfprintf(FILE *stream, const char *format, va_list ap) {
+    int level = r_cran_compatibility_console_level(stream);
     if (level < 0) return std::vfprintf(stream, format, ap);
     va_list ap2;
     va_copy(ap2, ap);
@@ -85,87 +85,87 @@ extern "C" int transcribe_r_vfprintf(FILE *stream, const char *format, va_list a
         return n;
     }
     if ((size_t) n < sizeof(buf)) {
-        transcribe_r_console_write(level, buf, (size_t) n);
+        r_cran_compatibility_console_write(level, buf, (size_t) n);
     } else {
         std::vector<char> big((size_t) n + 1);
         std::vsnprintf(big.data(), big.size(), format, ap2);
-        transcribe_r_console_write(level, big.data(), (size_t) n);
+        r_cran_compatibility_console_write(level, big.data(), (size_t) n);
     }
     va_end(ap2);
     return n;
 }
-extern "C" int transcribe_r_fprintf(FILE *stream, const char *format, ...) {
+extern "C" int r_cran_compatibility_fprintf(FILE *stream, const char *format, ...) {
     va_list ap;
     va_start(ap, format);
-    int n = transcribe_r_vfprintf(stream, format, ap);
+    int n = r_cran_compatibility_vfprintf(stream, format, ap);
     va_end(ap);
     return n;
 }
-extern "C" int transcribe_r_vprintf(const char *format, va_list ap) {
-    return transcribe_r_vfprintf((FILE *) &transcribe_r_stdout_tag, format, ap);
+extern "C" int r_cran_compatibility_vprintf(const char *format, va_list ap) {
+    return r_cran_compatibility_vfprintf((FILE *) &r_cran_compatibility_stdout_tag, format, ap);
 }
-extern "C" int transcribe_r_printf(const char *format, ...) {
+extern "C" int r_cran_compatibility_printf(const char *format, ...) {
     va_list ap;
     va_start(ap, format);
-    int n = transcribe_r_vfprintf((FILE *) &transcribe_r_stdout_tag, format, ap);
+    int n = r_cran_compatibility_vfprintf((FILE *) &r_cran_compatibility_stdout_tag, format, ap);
     va_end(ap);
     return n;
 }
-extern "C" int transcribe_r_fputs(const char *s, FILE *stream) {
-    int level = transcribe_r_console_level(stream);
+extern "C" int r_cran_compatibility_fputs(const char *s, FILE *stream) {
+    int level = r_cran_compatibility_console_level(stream);
     if (level < 0) return std::fputs(s, stream);
-    transcribe_r_console_write(level, s, std::strlen(s));
+    r_cran_compatibility_console_write(level, s, std::strlen(s));
     return 1;
 }
-extern "C" int transcribe_r_puts(const char *s) {
-    transcribe_r_console_write(TRANSCRIBE_R_LEVEL_STDOUT, s, std::strlen(s));
-    transcribe_r_console_write(TRANSCRIBE_R_LEVEL_STDOUT, "\n", 1);
+extern "C" int r_cran_compatibility_puts(const char *s) {
+    r_cran_compatibility_console_write(R_CRAN_COMPATIBILITY_LEVEL_STDOUT, s, std::strlen(s));
+    r_cran_compatibility_console_write(R_CRAN_COMPATIBILITY_LEVEL_STDOUT, "\n", 1);
     return 1;
 }
-extern "C" int transcribe_r_fputc(int c, FILE *stream) {
-    int level = transcribe_r_console_level(stream);
+extern "C" int r_cran_compatibility_fputc(int c, FILE *stream) {
+    int level = r_cran_compatibility_console_level(stream);
     if (level < 0) return std::fputc(c, stream);
     char ch = (char) c;
-    transcribe_r_console_write(level, &ch, 1);
+    r_cran_compatibility_console_write(level, &ch, 1);
     return c;
 }
-extern "C" int transcribe_r_putchar(int c) {
-    return transcribe_r_fputc(c, (FILE *) &transcribe_r_stdout_tag);
+extern "C" int r_cran_compatibility_putchar(int c) {
+    return r_cran_compatibility_fputc(c, (FILE *) &r_cran_compatibility_stdout_tag);
 }
-extern "C" size_t transcribe_r_fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
-    int level = transcribe_r_console_level(stream);
+extern "C" size_t r_cran_compatibility_fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
+    int level = r_cran_compatibility_console_level(stream);
     if (level < 0) return std::fwrite(ptr, size, n, stream);
-    transcribe_r_console_write(level, (const char *) ptr, size * n);
+    r_cran_compatibility_console_write(level, (const char *) ptr, size * n);
     return n;
 }
-extern "C" int transcribe_r_fflush(FILE *stream) {
+extern "C" int r_cran_compatibility_fflush(FILE *stream) {
     if (stream == NULL) return 0;
-    if (transcribe_r_console_level(stream) < 0) return std::fflush(stream);
+    if (r_cran_compatibility_console_level(stream) < 0) return std::fflush(stream);
     return 0;
 }
 
-class transcribe_r_streambuf : public std::streambuf {
+class r_cran_compatibility_streambuf : public std::streambuf {
 public:
-    explicit transcribe_r_streambuf(int level) : level(level) {}
+    explicit r_cran_compatibility_streambuf(int level) : level(level) {}
 protected:
     int overflow(int c) override {
         if (c != traits_type::eof()) {
             char ch = (char) c;
-            transcribe_r_console_write(level, &ch, 1);
+            r_cran_compatibility_console_write(level, &ch, 1);
         }
         return traits_type::not_eof(c);
     }
     std::streamsize xsputn(const char *s, std::streamsize n) override {
-        transcribe_r_console_write(level, s, (size_t) n);
+        r_cran_compatibility_console_write(level, s, (size_t) n);
         return n;
     }
 private:
     int level;
 };
-static transcribe_r_streambuf transcribe_r_cout_buf(TRANSCRIBE_R_LEVEL_STDOUT);
-static transcribe_r_streambuf transcribe_r_cerr_buf(TRANSCRIBE_R_LEVEL_STDERR);
-std::ostream transcribe_r_cout(&transcribe_r_cout_buf);
-std::ostream transcribe_r_cerr(&transcribe_r_cerr_buf);
+static r_cran_compatibility_streambuf r_cran_compatibility_cout_buf(R_CRAN_COMPATIBILITY_LEVEL_STDOUT);
+static r_cran_compatibility_streambuf r_cran_compatibility_cerr_buf(R_CRAN_COMPATIBILITY_LEVEL_STDERR);
+std::ostream r_cran_compatibility_cout(&r_cran_compatibility_cout_buf);
+std::ostream r_cran_compatibility_cerr(&r_cran_compatibility_cerr_buf);
 
 static std::string transcribe_log_flush(int verbose);
 
@@ -174,8 +174,8 @@ static std::string transcribe_log_flush(int verbose);
  *  - on the main R thread: an R error with the messages written to stderr before the abort
  *  - on another thread (e.g. a ggml worker thread): R's API can not be used there, std::terminate() as with abort()
  */
-extern "C" void transcribe_r_abort(void) {
-    if (std::this_thread::get_id() != transcribe_r_main_thread) {
+extern "C" void r_cran_compatibility_abort(void) {
+    if (std::this_thread::get_id() != r_cran_compatibility_main_thread) {
         std::terminate();
     }
     static char msg[8192];
@@ -217,13 +217,13 @@ static std::string transcribe_log_flush(int verbose) {
             msg.erase(msg.size() - 1);
         }
         if (msg.empty()) continue;
-        if (level == TRANSCRIBE_LOG_LEVEL_ERROR || level == TRANSCRIBE_R_LEVEL_STDERR) {
+        if (level == TRANSCRIBE_LOG_LEVEL_ERROR || level == R_CRAN_COMPATIBILITY_LEVEL_STDERR) {
             if (!errors.empty()) errors += "\n";
             errors += msg;
         }
         bool show = false;
-        if (level == TRANSCRIBE_LOG_LEVEL_ERROR || level == TRANSCRIBE_LOG_LEVEL_WARN || level == TRANSCRIBE_R_LEVEL_STDERR) show = verbose >= 1;
-        else if (level == TRANSCRIBE_LOG_LEVEL_INFO || level == TRANSCRIBE_R_LEVEL_STDOUT) show = verbose >= 2;
+        if (level == TRANSCRIBE_LOG_LEVEL_ERROR || level == TRANSCRIBE_LOG_LEVEL_WARN || level == R_CRAN_COMPATIBILITY_LEVEL_STDERR) show = verbose >= 1;
+        else if (level == TRANSCRIBE_LOG_LEVEL_INFO || level == R_CRAN_COMPATIBILITY_LEVEL_STDOUT) show = verbose >= 2;
         else show = verbose >= 3;
         if (show) {
             Rprintf("%s\n", msg.c_str());
@@ -275,7 +275,7 @@ static transcribe_r *transcribe_get(SEXP model) {
 static void transcribe_check_interrupt(void *dummy) {
     R_CheckUserInterrupt();
 }
-static bool transcribe_r_abort(void *user_data) {
+static bool r_cran_compatibility_abort(void *user_data) {
     bool *interrupted = (bool *)user_data;
     if (!R_ToplevelExec(transcribe_check_interrupt, NULL)) {
         *interrupted = true;
@@ -604,7 +604,7 @@ static Rcpp::List transcribe_run_audio(transcribe_r *x, const std::vector<float>
     }
     transcribe_log_flush(0);
     bool interrupted = false;
-    transcribe_set_abort_callback(x->session, transcribe_r_abort, &interrupted);
+    transcribe_set_abort_callback(x->session, r_cran_compatibility_abort, &interrupted);
     transcribe_reset_timings(x->session);
     transcribe_status status = transcribe_run(x->session, audio.data(), (int)audio.size(), &run);
     transcribe_set_abort_callback(x->session, NULL, NULL);
