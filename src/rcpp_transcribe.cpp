@@ -1,78 +1,18 @@
 #include <Rcpp.h>
-#include <R_ext/Utils.h>
 #include <cmath>
-#include <mutex>
+#include <cstdio>
+#include <cstring>
+#include <exception>
 #include <string>
 #include <utility>
 #include <vector>
 #include "transcribe.h"
 #include "wav.h"
-
-/*
- * Logging: transcribe.cpp (and ggml) messages are sent to a callback which buffers them.
- * The buffer is flushed to the R console on the main thread after each call into the library,
- * as R's console functions can not be called from other threads.
- */
-static std::mutex transcribe_log_mutex;
-static std::vector<std::pair<int, std::string> > transcribe_log_buffer;
-static bool transcribe_log_installed = false;
-
-static void transcribe_r_log_callback(transcribe_log_level level, const char *msg, void *userdata) {
-    if (msg == NULL) return;
-    std::lock_guard<std::mutex> lock(transcribe_log_mutex);
-    if (transcribe_log_buffer.size() > 10000) return;
-    if (level == TRANSCRIBE_LOG_LEVEL_CONT && !transcribe_log_buffer.empty()) {
-        transcribe_log_buffer.back().second += msg;
-    } else {
-        transcribe_log_buffer.push_back(std::make_pair((int)level, std::string(msg)));
-    }
-}
-
-static void transcribe_log_init() {
-    if (!transcribe_log_installed) {
-        transcribe_log_set(transcribe_r_log_callback, NULL);
-        transcribe_log_installed = true;
-    }
-}
-
-/*
- * Print the buffered log messages and empty the buffer
- *  - verbose = 0: print nothing
- *  - verbose = 1: print warnings and errors
- *  - verbose = 2: also print informational messages
- *  - verbose = 3: also print debug messages
- * Returns the error messages, to be added to an R error message
- */
-static std::string transcribe_log_flush(int verbose) {
-    std::vector<std::pair<int, std::string> > msgs;
-    {
-        std::lock_guard<std::mutex> lock(transcribe_log_mutex);
-        msgs.swap(transcribe_log_buffer);
-    }
-    std::string errors;
-    for (size_t i = 0; i < msgs.size(); i++) {
-        int level = msgs[i].first;
-        std::string msg = msgs[i].second;
-        while (!msg.empty() && (msg[msg.size() - 1] == '\n' || msg[msg.size() - 1] == '\r')) {
-            msg.erase(msg.size() - 1);
-        }
-        if (level == TRANSCRIBE_LOG_LEVEL_ERROR) {
-            if (!errors.empty()) errors += "\n";
-            errors += msg;
-        }
-        bool show = false;
-        if (level == TRANSCRIBE_LOG_LEVEL_ERROR || level == TRANSCRIBE_LOG_LEVEL_WARN) show = verbose >= 1;
-        else if (level == TRANSCRIBE_LOG_LEVEL_INFO) show = verbose >= 2;
-        else show = verbose >= 3;
-        if (show) {
-            Rprintf("%s\n", msg.c_str());
-        }
-    }
-    return errors;
-}
+#define R_CRAN_COMPATIBILITY_DECLARATIONS_ONLY
+#include "r-cran-compatibility/r-cran-compatibility.h"
 
 static void transcribe_stop(const std::string &what, int status, int verbose) {
-    std::string errors = transcribe_log_flush(verbose);
+    std::string errors = r_cran_compatibility_flush(verbose);
     std::string msg = what + ": " + transcribe_status_string(status);
     if (!errors.empty()) {
         msg += "\n" + errors;
@@ -107,22 +47,6 @@ static transcribe_r *transcribe_get(SEXP model) {
     return x;
 }
 
-/*
- * Abort callback: allows to interrupt a transcription with CTRL+C / ESC in R.
- * The callback is invoked on the thread which calls transcribe_run, which is the R main thread.
- */
-static void transcribe_check_interrupt(void *dummy) {
-    R_CheckUserInterrupt();
-}
-static bool transcribe_r_abort(void *user_data) {
-    bool *interrupted = (bool *)user_data;
-    if (!R_ToplevelExec(transcribe_check_interrupt, NULL)) {
-        *interrupted = true;
-        return true;
-    }
-    return false;
-}
-
 static std::string str_or_empty(const char *x) {
     return x == NULL ? std::string() : std::string(x);
 }
@@ -151,7 +75,7 @@ static const char *device_type_string(transcribe_device_type type) {
 
 // [[Rcpp::export]]
 Rcpp::List transcribe_version_info() {
-    transcribe_log_init();
+    r_cran_compatibility_transcribe_log_init();
     return Rcpp::List::create(
         Rcpp::Named("version") = str_or_empty(transcribe_version()),
         Rcpp::Named("commit") = str_or_empty(transcribe_version_commit()));
@@ -159,7 +83,7 @@ Rcpp::List transcribe_version_info() {
 
 // [[Rcpp::export]]
 Rcpp::DataFrame transcribe_device_list(int verbose = 0) {
-    transcribe_log_init();
+    r_cran_compatibility_transcribe_log_init();
     int n = transcribe_device_count();
     if (n < 0) n = 0;
     Rcpp::IntegerVector index(n);
@@ -185,7 +109,7 @@ Rcpp::DataFrame transcribe_device_list(int verbose = 0) {
             memory_total[i] = NA_REAL; memory_free[i] = NA_REAL;
         }
     }
-    transcribe_log_flush(verbose);
+    r_cran_compatibility_flush(verbose);
     return Rcpp::DataFrame::create(
         Rcpp::Named("device") = index,
         Rcpp::Named("name") = name,
@@ -202,8 +126,8 @@ Rcpp::DataFrame transcribe_device_list(int verbose = 0) {
 // [[Rcpp::export]]
 SEXP transcribe_load_model(std::string path, int backend = 0, int device = -1, bool no_mmap = false,
                            int threads = 0, int kv_type = 0, int n_ctx = 0, int verbose = 1) {
-    transcribe_log_init();
-    transcribe_log_flush(0);
+    r_cran_compatibility_transcribe_log_init();
+    r_cran_compatibility_flush(0);
     struct transcribe_model_load_params load_params;
     transcribe_model_load_params_init(&load_params);
     load_params.backend = (transcribe_backend_request)backend;
@@ -211,7 +135,7 @@ SEXP transcribe_load_model(std::string path, int backend = 0, int device = -1, b
     if (device >= 0) {
         transcribe_device_t dev = transcribe_device_get(device);
         if (dev == NULL) {
-            transcribe_log_flush(verbose);
+            r_cran_compatibility_flush(verbose);
             Rcpp::stop("Device %d does not exist, see transcribe_devices() for the list of available devices", device);
         }
         load_params.device = dev;
@@ -223,7 +147,7 @@ SEXP transcribe_load_model(std::string path, int backend = 0, int device = -1, b
     }
     if ((transcribe_model_roles(model) & TRANSCRIBE_ROLE_ASR) == 0) {
         transcribe_model_free(model);
-        transcribe_log_flush(verbose);
+        r_cran_compatibility_flush(verbose);
         Rcpp::stop("The model in " + path + " is not a speech recognition model (it is a voice activity detection, language identification, diarization or end-of-turn model), which is not supported by this package");
     }
     struct transcribe_session_params session_params;
@@ -241,7 +165,7 @@ SEXP transcribe_load_model(std::string path, int backend = 0, int device = -1, b
     x->model = model;
     x->session = session;
     transcribe_r_ptr ptr(x, true);
-    transcribe_log_flush(verbose);
+    r_cran_compatibility_flush(verbose);
     return ptr;
 }
 
@@ -441,21 +365,21 @@ static Rcpp::List transcribe_run_audio(transcribe_r *x, const std::vector<float>
         run.vocabulary = vocabulary_ptr.data();
         run.n_vocabulary = (int32_t)vocabulary_ptr.size();
     }
-    transcribe_log_flush(0);
+    r_cran_compatibility_flush(0);
     bool interrupted = false;
-    transcribe_set_abort_callback(x->session, transcribe_r_abort, &interrupted);
+    transcribe_set_abort_callback(x->session, r_cran_compatibility_transcribe_interrupt, &interrupted);
     transcribe_reset_timings(x->session);
     transcribe_status status = transcribe_run(x->session, audio.data(), (int)audio.size(), &run);
     transcribe_set_abort_callback(x->session, NULL, NULL);
     if (interrupted) {
-        transcribe_log_flush(verbose);
+        r_cran_compatibility_flush(verbose);
         throw Rcpp::internal::InterruptedException();
     }
     if (status != TRANSCRIBE_OK && status != TRANSCRIBE_ERR_OUTPUT_TRUNCATED &&
         status != TRANSCRIBE_ERR_OUTPUT_REPETITION) {
         transcribe_stop("Transcription failed", status, verbose);
     }
-    transcribe_log_flush(verbose);
+    r_cran_compatibility_flush(verbose);
     return transcribe_collect(x->session, status, (int)audio.size());
 }
 

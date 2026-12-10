@@ -157,6 +157,11 @@ static void ggml_print_backtrace_symbols(void) {
 }
 #endif
 
+#if defined(R_CRAN_COMPATIBILITY)
+// R package audio.transcribe: never fork a debugger (gdb/lldb) from the R process
+void ggml_print_backtrace(void) {
+}
+#else
 void ggml_print_backtrace(void) {
     const char * GGML_NO_BACKTRACE = getenv("GGML_NO_BACKTRACE");
     if (GGML_NO_BACKTRACE) {
@@ -237,6 +242,7 @@ void ggml_print_backtrace(void) {
         waitpid(child_pid, NULL, 0);
     }
 }
+#endif // R_CRAN_COMPATIBILITY
 #else
 void ggml_print_backtrace(void) {
     // platform not supported

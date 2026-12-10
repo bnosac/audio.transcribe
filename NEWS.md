@@ -1,3 +1,17 @@
+## CHANGES IN audio.transcribe VERSION 0.1.2
+
+- Fix the R CMD check warnings and notes, keeping the upstream transcribe.cpp and ggml sources as much as possible intact
+  - src/transcribe-cpp/CMakeLists.txt: add option R_CRAN_COMPATIBILITY, set by configure
+  - with R_CRAN_COMPATIBILITY, src/r-cran-compatibility/r-cran-compatibility.h is force-included in all C/C++ files of transcribe.cpp and ggml: output on stdout/stderr goes to the R console and abort() gives an R error
+  - the R specific code is in src/r-cran-compatibility: r-cran-compatibility.cpp (stdout/stderr, std::cout/std::cerr, abort(), the log messages of transcribe.cpp and interrupting a transcription with CTRL+C)
+  - src/transcribe-cpp/ggml/src/ggml.c and ggml.cpp: with R_CRAN_COMPATIBILITY, no backtrace (forking gdb/lldb) and no terminate handler
+  - src/transcribe-cpp/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
+  - src/transcribe-cpp/src/arch/gigaam/encoder.cpp and model.cpp: larger buffers for the enc.stage.%zu.out tensor names (-Wformat-truncation), submitted upstream
+  - src/transcribe-cpp/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
+  - src/transcribe-cpp/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics, with R_CRAN_COMPATIBILITY GGML_ALL_WARNINGS is turned off
+  - src/Makevars is written with LF line endings and the cmake build folder src/build is removed after linking
+  - configure and cleanup are executable, C++17 is a separate entry in SystemRequirements
+
 ## CHANGES IN audio.transcribe VERSION 0.1.1
 
 - All examples of the documentation are run (no dontrun or donttest): they download the models to tempdir(), use 1 thread and remove the models afterwards

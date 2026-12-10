@@ -448,6 +448,24 @@ if(WIN32)
     endif()
 endif()
 
+# R package audio.transcribe: force-include ../r-cran-compatibility/r-cran-compatibility.h in all C/C++ files of
+# ggml and transcribe.cpp, it redirects output on stdout/stderr to the R console and abort() to an R error.
+# R_CRAN_COMPATIBILITY also disables the backtrace (forking gdb) and the terminate handler of ggml.
+# It also turns off GGML_ALL_WARNINGS (-Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function on ggml), the R package
+# removed the upstream pragmas in ggml-cpu which suppressed some of these warnings.
+option(R_CRAN_COMPATIBILITY "Build for the R package audio.transcribe" OFF)
+if(R_CRAN_COMPATIBILITY)
+    set(GGML_ALL_WARNINGS OFF CACHE BOOL "ggml: enable all compiler warnings" FORCE)
+    # R passes -Wall in CFLAGS/CXXFLAGS, GGML_ALL_WARNINGS also added -Wno-unused-function for the static helpers in the ggml headers
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-Wno-unused-function>")
+    endif()
+    get_filename_component(R_CRAN_COMPATIBILITY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../r-cran-compatibility" ABSOLUTE)
+    add_compile_definitions(R_CRAN_COMPATIBILITY)
+    add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-include>"
+                        "$<$<COMPILE_LANGUAGE:C,CXX>:${R_CRAN_COMPATIBILITY_DIR}/r-cran-compatibility.h>")
+endif()
+
 # ggml's CMake declares its own warning flags; let it.
 add_subdirectory(ggml)
 
@@ -489,10 +507,10 @@ endif()
 # run it: its configure script reads the link line CMake generates for it
 # (CMakeFiles/transcribe-linkprobe.dir/link.txt) to know exactly which static
 # libraries and system libraries (CUDA, Vulkan, Metal frameworks, ...) the
-# R package shared library needs to link to.
-option(TRANSCRIBE_R_LINKPROBE "Build the link probe used by the R package" OFF)
-if(TRANSCRIBE_R_LINKPROBE)
+# R package shared library needs to link to. Only built with R_CRAN_COMPATIBILITY.
+if(R_CRAN_COMPATIBILITY)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp "int main() { return 0; }\n")
-    add_executable(transcribe-linkprobe ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp)
+    add_executable(transcribe-linkprobe ${CMAKE_CURRENT_BINARY_DIR}/linkprobe.cpp
+                   ${R_CRAN_COMPATIBILITY_DIR}/linkprobe-stubs.cpp)
     target_link_libraries(transcribe-linkprobe PRIVATE transcribe ggml)
 endif()
