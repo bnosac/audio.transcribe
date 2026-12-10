@@ -3,7 +3,7 @@
  *
  * Definitions of the functions of r-cran-compatibility.h for the transcribe-linkprobe executable only.
  * The executable is never run, it is only linked such that tools/makevars.R can find out what the
- * R package needs to link to. The R package itself has the real definitions in src/rcpp_transcribe.cpp
+ * R package needs to link to. The R package itself has the real definitions in src/r-cran-compatibility/r-cran-compatibility.cpp
  */
 #include <ostream>
 

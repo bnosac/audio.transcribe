@@ -9,7 +9,7 @@
  *  - printf/fprintf/fputs/... on stdout and stderr, std::cout and std::cerr
  *    to the R package, which buffers the text and prints it on the R console from the main R thread
  *  - abort() to an R error (on the main R thread)
- * The functions are implemented in src/rcpp_transcribe.cpp
+ * The functions are implemented in src/r-cran-compatibility/r-cran-compatibility.cpp
  * Writing to other files (FILE *) goes to the C library as usual.
  */
 #ifndef R_CRAN_COMPATIBILITY_H
@@ -54,6 +54,28 @@ R_CRAN_COMPATIBILITY_NORETURN void r_cran_compatibility_abort(void);
 
 #ifdef __cplusplus
 }
+/*
+ * Buffer with the messages for the R console, shown from the main R thread with r_cran_compatibility_flush.
+ * The levels of the messages, writing to stdout/stderr gives messages with level STDOUT/STDERR.
+ */
+#define R_CRAN_COMPATIBILITY_LEVEL_DEBUG  0
+#define R_CRAN_COMPATIBILITY_LEVEL_INFO   1
+#define R_CRAN_COMPATIBILITY_LEVEL_WARN   2
+#define R_CRAN_COMPATIBILITY_LEVEL_ERROR  3
+#define R_CRAN_COMPATIBILITY_LEVEL_STDOUT 4
+#define R_CRAN_COMPATIBILITY_LEVEL_STDERR 5
+#include <string>
+/* Add a message to the buffer (from any thread), continued = TRUE appends the text to the last message */
+void r_cran_compatibility_log(int level, const char *text, size_t n, bool continued);
+/*
+ * Show the buffered messages on the R console and empty the buffer, only call this from the main R thread
+ *  - verbose = 0: show nothing
+ *  - verbose = 1: show warnings and errors (including stderr)
+ *  - verbose = 2: also show informational messages (including stdout)
+ *  - verbose = 3: also show debug messages
+ * Returns the error messages (level ERROR and STDERR), to be added to an R error message
+ */
+std::string r_cran_compatibility_flush(int verbose);
 extern std::ostream r_cran_compatibility_cout;
 extern std::ostream r_cran_compatibility_cerr;
 /* such that std::fprintf, std::abort, std::cerr, ... also work after the defines below */
