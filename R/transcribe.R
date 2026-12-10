@@ -177,8 +177,17 @@ print.transcribe <- function(x, ...){
 #'   file.remove(mp3, wav)
 #' }
 #'
+#' ## Cohere Transcribe 2: 14 languages with punctuation and word timestamps
+#' cohere <- transcribe_download_model("cohere-transcribe-2.0-nano", quantization = "Q4_K_M",
+#'                                     model_dir = tempdir())
+#' model  <- transcribe(cohere, threads = 2)
+#' audio  <- system.file(package = "audio.transcribe", "samples", "fleurs-nl.wav")
+#' trans  <- predict(model, newdata = audio, language = "nl", timestamps = "word")
+#' trans$text
+#' trans$words
+#'
 #' ## cleanup
-#' file.remove(path$file_model)
+#' file.remove(path$file_model, cohere$file_model)
 predict.transcribe <- function(object, newdata,
                                language = NULL,
                                task = c("transcribe", "translate", "instruct"),
