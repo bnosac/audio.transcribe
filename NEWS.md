@@ -1,11 +1,8 @@
-## CHANGES IN audio.transcribe VERSION 0.1.2
+## CHANGES IN audio.transcribe VERSION 0.1.1
 
 - All examples of the documentation are run (no dontrun or donttest): they download the models to tempdir(), use 1 thread and remove the models afterwards
 - predict.transcribe examples on the Dutch sample inst/samples/fleurs-nl.wav with whisper-small, parakeet-tdt-0.6b-v3, cohere-transcribe-2.0-nano and qwen3-asr-0.6b
 - Unit tests (only at home) with cohere-transcribe-2.0 and voxtral-mini-3b-2507 on the Dutch sample
-
-## CHANGES IN audio.transcribe VERSION 0.1.1
-
 - transcribe and predict.transcribe: argument verbose is now TRUE/FALSE and defaults to FALSE. With verbose = TRUE the informational messages, warnings and errors of transcribe.cpp are shown. Errors are always added to the R error message.
 
 ## CHANGES IN audio.transcribe VERSION 0.1.0
