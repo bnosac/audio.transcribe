@@ -68,6 +68,7 @@ A few models to start with
 | `parakeet-tdt_ctc-110m`      | English               | token      | 135 MB      | CC-BY-4.0 |
 | `parakeet-tdt-0.6b-v3`       | 25 European languages | token      | 740 MB      | CC-BY-4.0 |
 | `cohere-transcribe-2.0-nano` | 14 languages          | word       | 528 MB      | Apache-2.0 |
+| `cohere-transcribe-2.0`      | 14 languages          | word       | 2352 MB     | Apache-2.0 |
 | `qwen3-asr-0.6b`             | 30 languages          | none       | 850 MB      | Apache-2.0 |
 
 Note that the models have their own license. Most are MIT, Apache-2.0 or CC-BY-4.0, but some have a non-commercial or a custom license (e.g. the Moonshine models). Check the `license` column of `transcribe_models()`.
