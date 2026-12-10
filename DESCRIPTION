@@ -5,11 +5,11 @@ Version: 0.1.2
 Maintainer: Jan Wijffels <jwijffels@bnosac.be>
 Authors@R: c(
     person('Jan', 'Wijffels', role = c('aut', 'cre', 'cph'), email = 'jwijffels@bnosac.be', comment = "R wrapper"),
-    person('The transcribe.cpp authors', role = c('ctb', 'cph'), comment = "Files in src/transcribe-cpp and src/wav/wav.cpp, src/wav/wav.h"),
-    person('The ggml authors', role = c('ctb', 'cph'), comment = "Files in src/transcribe-cpp/ggml"),
-    person('Rich', 'Geldreich', role = c('ctb', 'cph'), comment = "miniz in src/transcribe-cpp/src/third_party/miniz"),
-    person('RAD Game Tools and Valve Software', role = 'cph', comment = "miniz in src/transcribe-cpp/src/third_party/miniz"),
-    person('Silero Team', role = 'cph', comment = "src/transcribe-cpp/src/transcribe-vad.cpp"),
+    person('The transcribe.cpp authors', role = c('ctb', 'cph'), comment = "Files in src/tcpp and src/wav/wav.cpp, src/wav/wav.h"),
+    person('The ggml authors', role = c('ctb', 'cph'), comment = "Files in src/tcpp/ggml"),
+    person('Rich', 'Geldreich', role = c('ctb', 'cph'), comment = "miniz in src/tcpp/src/third_party/miniz"),
+    person('RAD Game Tools and Valve Software', role = 'cph', comment = "miniz in src/tcpp/src/third_party/miniz"),
+    person('Silero Team', role = 'cph', comment = "src/tcpp/src/transcribe-vad.cpp"),
     person('David', 'Reid', role = 'ctb', comment = "src/wav/dr_wav.h (public domain)"),
     person('BNOSAC', role = 'cph', comment = "R wrapper"))
 Description: Offline Automatic Speech Recognition on 16 kHz audio using 'transcribe.cpp'.

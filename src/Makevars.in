@@ -6,7 +6,7 @@
 ##    to the R console / an R error and CTRL+C interrupts a transcription
 ##
 CXX_STD = CXX17
-PKG_CPPFLAGS = -DSTRICT_R_HEADERS -DTRANSCRIBE_STATIC -I./transcribe-cpp/include -I./wav
+PKG_CPPFLAGS = -DSTRICT_R_HEADERS -DTRANSCRIBE_STATIC -I./tcpp/include -I./wav
 PKG_LIBS = @TRANSCRIBE_LIBS@
 OBJECTS = wav/wav.o r-cran-compatibility/r-cran-compatibility.o rcpp_transcribe.o RcppExports.o
 

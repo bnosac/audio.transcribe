@@ -1,6 +1,6 @@
 #!/bin/sh
 ###############################################################################################
-## audio.transcribe builds transcribe.cpp (src/transcribe-cpp) and ggml as static libraries
+## audio.transcribe builds transcribe.cpp (src/tcpp) and ggml as static libraries
 ## with cmake in src/build, next src/Makevars is written which links to these libraries
 ##  - https://cran.r-project.org/doc/manuals/R-exts.html#Using-cmake
 ##
@@ -120,7 +120,7 @@ echo "  - combined cmake flags: ${CMAKE_FLAGS}"
 ###############################################################################################
 cd src
 rm -rf build
-"${CMAKE}" -G "Unix Makefiles" -S transcribe-cpp -B build ${CMAKE_FLAGS} || exit 1
+"${CMAKE}" -G "Unix Makefiles" -S tcpp -B build ${CMAKE_FLAGS} || exit 1
 "${CMAKE}" --build build --config Release --parallel ${JOBS} --target transcribe-linkprobe || exit 1
 cd ..
 

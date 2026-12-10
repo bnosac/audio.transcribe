@@ -85,49 +85,49 @@ if (Vulkan_FOUND)
     # Test all shader extensions
     test_shader_extension_support(
         "GL_KHR_cooperative_matrix"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/coopmat.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/coopmat.comp"
         "GGML_VULKAN_COOPMAT_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_NV_cooperative_matrix2"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/coopmat2.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/coopmat2.comp"
         "GGML_VULKAN_COOPMAT2_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_NV_cooperative_matrix_decode_vector"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/coopmat2_decode_vector.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/coopmat2_decode_vector.comp"
         "GGML_VULKAN_COOPMAT2_DECODE_VECTOR_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_EXT_cooperative_matrix_maintenance1"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/coopmat_maintenance1.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/coopmat_maintenance1.comp"
         "GGML_VULKAN_COOPMAT_MAINTENANCE1_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_EXT_integer_dot_product"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/integer_dot.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/integer_dot.comp"
         "GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_EXT_bfloat16"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/bfloat16.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/bfloat16.comp"
         "GGML_VULKAN_BFLOAT16_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_EXT_float_e2m1"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/float_e2m1.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/float_e2m1.comp"
         "GGML_VULKAN_FLOAT_E2M1_GLSLC_SUPPORT"
     )
 
     test_shader_extension_support(
         "GL_EXT_float_e4m3"
-        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/feature-tests/float_e4m3.comp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/vulkan-shaders/ft/float_e4m3.comp"
         "GGML_VULKAN_FLOAT_E4M3_GLSLC_SUPPORT"
     )
 
