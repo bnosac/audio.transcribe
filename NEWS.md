@@ -14,7 +14,7 @@
   - src/transcribe-cpp/ggml/src/ggml.c and ggml.cpp: with R_CRAN_COMPATIBILITY, no backtrace (forking gdb/lldb) and no terminate handler
   - src/transcribe-cpp/src/transcribe-log.h: use the gnu_printf format attribute with MinGW such that %zu is not reported as an invalid format
   - src/transcribe-cpp/src/CMakeLists.txt: ACCELERATE_NEW_LAPACK on macOS (the old CBLAS interface of Accelerate is deprecated)
-  - src/transcribe-cpp/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics
+  - src/transcribe-cpp/ggml/src/ggml-cpu: removed the pragmas which suppress compiler diagnostics, with R_CRAN_COMPATIBILITY GGML_ALL_WARNINGS is turned off
   - src/transcribe-cpp/ggml/src/ggml-cpu/ggml-cpu.c: do not use THREAD_POWER_THROTTLING_STATE with MinGW as the headers of Rtools do not define it
   - src/wav: WAV reader from the examples/common folder of transcribe.cpp
 - transcribe.cpp and ggml are built with cmake in the configure script

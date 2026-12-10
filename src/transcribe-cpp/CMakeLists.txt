@@ -451,8 +451,11 @@ endif()
 # R package audio.transcribe: force-include ../r-cran-compatibility/r-cran-compatibility.h in all C/C++ files of
 # ggml and transcribe.cpp, it redirects output on stdout/stderr to the R console and abort() to an R error.
 # R_CRAN_COMPATIBILITY also disables the backtrace (forking gdb) and the terminate handler of ggml.
+# It also turns off GGML_ALL_WARNINGS (-Wall -Wextra -Wpedantic -Wcast-qual on ggml), the R package
+# removed the upstream pragmas in ggml-cpu which suppressed some of these warnings.
 option(R_CRAN_COMPATIBILITY "Build for the R package audio.transcribe" OFF)
 if(R_CRAN_COMPATIBILITY)
+    set(GGML_ALL_WARNINGS OFF CACHE BOOL "ggml: enable all compiler warnings" FORCE)
     get_filename_component(R_CRAN_COMPATIBILITY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../r-cran-compatibility" ABSOLUTE)
     add_compile_definitions(R_CRAN_COMPATIBILITY)
     add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-include>"
