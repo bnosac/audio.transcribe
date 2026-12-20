@@ -20,7 +20,10 @@ For the Whisper-only R package based on whisper.cpp, see [audio.whisper](https:/
 For the *development* version of this package:
 
 ```r
+# install from GitHub
 remotes::install_github("bnosac/audio.transcribe")
+# install from r-universe
+install.packages("audio.transcribe", repos = c("https://bnosac.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 The package compiles transcribe.cpp with **cmake**, which needs to be installed (`apt install cmake`, `brew install cmake`, on Windows cmake comes with [Rtools](https://cran.r-project.org/bin/windows/Rtools/)). Compilation takes a few minutes.
